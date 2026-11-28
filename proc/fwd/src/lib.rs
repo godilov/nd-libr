@@ -615,8 +615,8 @@ enum FwdDeclAttr {
 #[allow(unused)]
 enum FwdDeclAny {
     Raw,
-    Ref(Token![ref], Option<Token![?]>),
-    Mut(Token![mut], Option<Token![?]>),
+    Ref(Token![ref], Option<Token![!]>, Option<Token![?]>),
+    Mut(Token![mut], Option<Token![!]>, Option<Token![?]>),
 }
 
 struct FwdDeclCtx {
@@ -633,7 +633,7 @@ enum FwdDeclAlter {
 
 struct FwdDeclTypes;
 struct FwdDeclConsts;
-struct FwdDeclFn;
+struct FwdDeclFns;
 
 struct FwdDeclArg<'ty> {
     expr: TokenStream,
@@ -728,9 +728,9 @@ impl Parse for FwdDeclAny {
         let lookahead = input.lookahead1();
 
         if lookahead.peek(Token![ref]) {
-            Ok(Self::Ref(input.parse()?, None))
+            Ok(Self::Ref(input.parse()?, None, None))
         } else if lookahead.peek(Token![mut]) {
-            Ok(Self::Mut(input.parse()?, None))
+            Ok(Self::Mut(input.parse()?, None, None))
         } else {
             Err(lookahead.error())
         }
@@ -1312,7 +1312,7 @@ impl FwdDecl {
         let ctx_fwd = FwdDeclCtx { ty: quote! { $ty } };
         let types_fwd = FwdDeclTypes::from_decl(self, &ctx_fwd);
         let consts_fwd = FwdDeclConsts::from_decl(self, &ctx_fwd);
-        let (fns_fwd, fns_fwd_) = match FwdDeclFn::from_decl(self, &ctx_fwd) {
+        let (fns_fwd, fns_fwd_) = match FwdDeclFns::from_decl(self, &ctx_fwd) {
             Ok(val) => val,
             Err(err) => return err.into_compile_error(),
         };
@@ -1364,27 +1364,50 @@ impl FwdDecl {
         let ctx_fwd = FwdDeclCtx { ty: quote! { Any } };
         let types_fwd = FwdDeclTypes::from_decl(self, &ctx_fwd);
         let consts_fwd = FwdDeclConsts::from_decl(self, &ctx_fwd);
-        let (fns_fwd, _) = match FwdDeclFn::from_decl(self, &ctx_fwd) {
-            Ok(val) => val,
-            Err(err) => return err.into_compile_error(),
-        };
+        let (fns_fwd, fns_fwd_) = FwdDeclFns::from_decl_any(self, &ctx_fwd);
 
         match any {
             FwdDeclAny::Raw => quote! {
+                #self
+
                 impl<#(#gen_params,)* Any: #(#supertraits)+*> #ident #gen_type for Any #gen_where {}
             },
-            FwdDeclAny::Ref(_, _) => quote! {
-                impl<#(#gen_params,)* Any: #ident #gen_type> #ident #gen_type for &Any #gen_where {
-                    #(#types_fwd)*
-                    #(#consts_fwd)*
-                    #(#fns_fwd)*
+            FwdDeclAny::Ref(_, defaults, sized) => {
+                let sized = sized.map(|_| quote! { ?Sized + });
+
+                let fns = match defaults {
+                    Some(_) => quote! { #(#fns_fwd_)* },
+                    None => quote! { #(#fns_fwd)* },
+                };
+
+                quote! {
+                    #self
+
+                    impl<#(#gen_params,)* Any: #sized #ident #gen_type> #ident #gen_type for &Any #gen_where {
+                        #(#types_fwd)*
+                        #(#consts_fwd)*
+
+                        #fns
+                    }
                 }
             },
-            FwdDeclAny::Mut(_, _) => quote! {
-                impl<#(#gen_params,)* Any: #ident #gen_type> #ident #gen_type for &mut Any #gen_where {
-                    #(#types_fwd)*
-                    #(#consts_fwd)*
-                    #(#fns_fwd)*
+            FwdDeclAny::Mut(_, defaults, sized) => {
+                let sized = sized.map(|_| quote! { ?Sized + });
+
+                let fns = match defaults {
+                    Some(_) => quote! { #(#fns_fwd_)* },
+                    None => quote! { #(#fns_fwd)* },
+                };
+
+                quote! {
+                    #self
+
+                    impl<#(#gen_params,)* Any: #sized #ident #gen_type> #ident #gen_type for &mut Any #gen_where {
+                        #(#types_fwd)*
+                        #(#consts_fwd)*
+
+                        #fns
+                    }
                 }
             },
         }
@@ -1484,9 +1507,9 @@ impl FwdDeclConsts {
     }
 }
 
-impl FwdDeclFn {
+impl FwdDeclFns {
     fn from_decl(decl: &FwdDecl, ctx: &FwdDeclCtx) -> Result<(Vec<TokenStream>, Vec<TokenStream>)> {
-        fn forward(item: &TraitItemFn, ctx: &FwdDeclCtx) -> Result<TokenStream> {
+        fn _impl(item: &TraitItemFn, ctx: &FwdDeclCtx) -> Result<TokenStream> {
             let attrs = &item.attrs;
             let sig = &item.sig;
 
@@ -1584,7 +1607,7 @@ impl FwdDeclFn {
             .items
             .iter()
             .filter_map(|item| match item {
-                TraitItem::Fn(val) => Some(forward(val, ctx).map(|res| (res, val.default.is_some()))),
+                TraitItem::Fn(val) => Some(_impl(val, ctx).map(|res| (res, val.default.is_some()))),
                 _ => None,
             })
             .collect::<Result<Vec<(TokenStream, bool)>>>()?;
@@ -1597,6 +1620,80 @@ impl FwdDeclFn {
                 .map(|(stream, _)| stream)
                 .collect(),
         ))
+    }
+
+    fn from_decl_any(decl: &FwdDecl, ctx: &FwdDeclCtx) -> (Vec<TokenStream>, Vec<TokenStream>) {
+        fn _impl(item: &TraitItemFn, _: &FwdDeclCtx) -> TokenStream {
+            let attrs = &item.attrs;
+            let sig = &item.sig;
+
+            let constness = &sig.constness;
+            let asyncness = &sig.asyncness;
+            let safety = &sig.safety;
+            let abi = &sig.abi;
+            let ident = &sig.ident;
+            let generics = &sig.generics;
+            let inputs = &sig.inputs;
+            let output = &sig.output;
+
+            let (gen_impl, gen_type, gen_where) = generics.split_for_impl();
+
+            let recv = inputs.iter().find_map(|arg| match arg {
+                FnArg::Receiver(val) => Some(val),
+                FnArg::Typed(_) => None,
+            });
+
+            let inputs = inputs
+                .iter()
+                .filter_map(|arg| match arg {
+                    FnArg::Receiver(_) => None,
+                    FnArg::Typed(val) => Some(val),
+                })
+                .enumerate();
+
+            let args = inputs.clone().map(|(idx, val)| {
+                let ident = format_ident!("arg{}", idx);
+
+                let attrs = &val.attrs;
+                let ty = &val.ty;
+
+                quote! { #(#attrs)* #ident: #ty }
+            });
+
+            let args_expr = inputs.clone().map(|(idx, _)| {
+                let ident = format_ident!("arg{}", idx);
+
+                quote! { #ident }
+            });
+
+            let func = match generics.params.len() {
+                0 => quote! { #ident },
+                _ => quote! { #ident::#gen_type },
+            };
+
+            let recv = match recv {
+                Some(val) => quote! { #val, },
+                None => quote! {},
+            };
+
+            quote! {
+                #[inline]
+                #(#attrs)*
+                #constness #asyncness #safety #abi fn #ident #gen_impl (#recv #(#args),*) #output #gen_where {
+                    Any::#func(#recv #(#args_expr),*)
+                }
+            }
+        }
+
+        let fwds = decl.item.items.iter().filter_map(|item| match item {
+            TraitItem::Fn(val) => Some((_impl(val, ctx), val.default.is_some())),
+            _ => None,
+        });
+
+        (
+            fwds.clone().map(|(stream, _)| stream).collect(),
+            fwds.clone().filter(|(_, default)| !default).map(|(stream, _)| stream).collect(),
+        )
     }
 }
 
