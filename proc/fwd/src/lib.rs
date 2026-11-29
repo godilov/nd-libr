@@ -728,9 +728,33 @@ impl Parse for FwdDeclAny {
         let lookahead = input.lookahead1();
 
         if lookahead.peek(Token![ref]) {
-            Ok(Self::Ref(input.parse()?, None, None))
+            let token = input.parse()?;
+
+            let defaults = match input.peek(Token![!]) {
+                true => input.parse().ok(),
+                false => None,
+            };
+
+            let sized = match input.peek(Token![?]) {
+                true => input.parse().ok(),
+                false => None,
+            };
+
+            Ok(Self::Ref(token, defaults, sized))
         } else if lookahead.peek(Token![mut]) {
-            Ok(Self::Mut(input.parse()?, None, None))
+            let token = input.parse()?;
+
+            let defaults = match input.peek(Token![!]) {
+                true => input.parse().ok(),
+                false => None,
+            };
+
+            let sized = match input.peek(Token![?]) {
+                true => input.parse().ok(),
+                false => None,
+            };
+
+            Ok(Self::Mut(token, defaults, sized))
         } else {
             Err(lookahead.error())
         }
@@ -1666,21 +1690,28 @@ impl FwdDeclFns {
                 quote! { #ident }
             });
 
+            let attrs = attrs.iter().filter(|attr| !attr.path().is_ident("inline"));
+
+            let recv_ = match recv {
+                Some(val) => quote! { #val, },
+                None => quote! {},
+            };
+
+            let recv_expr = match recv {
+                Some(_) => quote! { self, },
+                None => quote! {},
+            };
+
             let func = match generics.params.len() {
                 0 => quote! { #ident },
                 _ => quote! { #ident::#gen_type },
             };
 
-            let recv = match recv {
-                Some(val) => quote! { #val, },
-                None => quote! {},
-            };
-
             quote! {
                 #[inline]
                 #(#attrs)*
-                #constness #asyncness #safety #abi fn #ident #gen_impl (#recv #(#args),*) #output #gen_where {
-                    Any::#func(#recv #(#args_expr),*)
+                #constness #asyncness #safety #abi fn #ident #gen_impl (#recv_ #(#args),*) #output #gen_where {
+                    Any::#func(#recv_expr #(#args_expr),*)
                 }
             }
         }

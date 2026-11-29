@@ -663,6 +663,8 @@ pub mod word {
 
     /// As words.
     #[ndfwd::decl]
+    #[ndfwd::decl(any ref?)]
+    #[ndfwd::decl(any mut?)]
     pub trait AsWords {
         /// Word length limit.
         type Wx: Word;
@@ -670,12 +672,16 @@ pub mod word {
 
     /// As words length.
     #[ndfwd::decl]
+    #[ndfwd::decl(any ref)]
+    #[ndfwd::decl(any mut)]
     pub trait AsWordsLen: AsWords {
         /// Words length limit.
         const LEN: usize;
     }
 
     /// As word extension.
+    #[ndfwd::decl(any ref?)]
+    #[ndfwd::decl(any mut?)]
     pub trait AsWordExt: AsWords {
         /// As word extension.
         #[inline]
@@ -685,12 +691,15 @@ pub mod word {
     }
 
     /// As word (reference).
+    #[ndfwd::decl(any ref?)]
+    #[ndfwd::decl(any mut?)]
     pub trait AsWordRef: AsWords {
         /// As word (reference).
         fn as_word_ref(&self) -> &Self::Wx;
     }
 
     /// As word (mutable).
+    #[ndfwd::decl(any mut?)]
     pub trait AsWordMut: AsWords + AsWordRef {
         /// As word (mutable).
         fn as_word_mut(&mut self) -> &mut Self::Wx;
@@ -704,6 +713,8 @@ pub mod word {
 
     /// As words slice (reference).
     #[ndfwd::decl]
+    #[ndfwd::decl(any ref?)]
+    #[ndfwd::decl(any mut?)]
     pub trait AsWordsRef: AsWords {
         /// As words slice (reference).
         fn as_words_ref<W: Word>(&self) -> &[W]
@@ -740,6 +751,7 @@ pub mod word {
 
     /// As words slice (mutable).
     #[ndfwd::decl]
+    #[ndfwd::decl(any mut!?)]
     pub trait AsWordsMut: AsWords + AsWordsRef {
         /// As words slice (mutable).
         fn as_words_mut<W: Word>(&mut self) -> &mut [W]
@@ -863,87 +875,6 @@ pub mod word {
                 true => words[idx],
                 false => ext,
             })
-        }
-    }
-
-    impl<Any: ?Sized + AsWords> AsWords for &Any {
-        type Wx = Any::Wx;
-    }
-
-    impl<Any: ?Sized + AsWords> AsWords for &mut Any {
-        type Wx = Any::Wx;
-    }
-
-    impl<Any: AsWordsLen> AsWordsLen for &Any {
-        const LEN: usize = Any::LEN;
-    }
-
-    impl<Any: AsWordsLen> AsWordsLen for &mut Any {
-        const LEN: usize = Any::LEN;
-    }
-
-    impl<Any: AsWordExt> AsWordExt for &Any {
-        #[inline]
-        fn as_word_ext(&self) -> Self::Wx {
-            Any::as_word_ext(self)
-        }
-    }
-
-    impl<Any: AsWordExt> AsWordExt for &mut Any {
-        #[inline]
-        fn as_word_ext(&self) -> Self::Wx {
-            Any::as_word_ext(self)
-        }
-    }
-
-    impl<Any: AsWordRef> AsWordRef for &Any {
-        #[inline]
-        fn as_word_ref(&self) -> &Self::Wx {
-            Any::as_word_ref(self)
-        }
-    }
-
-    impl<Any: AsWordRef> AsWordRef for &mut Any {
-        #[inline]
-        fn as_word_ref(&self) -> &Self::Wx {
-            Any::as_word_ref(self)
-        }
-    }
-
-    impl<Any: AsWordMut> AsWordMut for &mut Any {
-        #[inline]
-        fn as_word_mut(&mut self) -> &mut Self::Wx {
-            Any::as_word_mut(self)
-        }
-    }
-
-    impl<Any: ?Sized + AsWordsRef> AsWordsRef for &Any {
-        #[inline]
-        fn as_words_ref<W: Word>(&self) -> &[W]
-        where
-            Self::Wx: From<W>,
-        {
-            Any::as_words_ref(self)
-        }
-    }
-
-    impl<Any: ?Sized + AsWordsRef> AsWordsRef for &mut Any {
-        #[inline]
-        fn as_words_ref<W: Word>(&self) -> &[W]
-        where
-            Self::Wx: From<W>,
-        {
-            Any::as_words_ref(self)
-        }
-    }
-
-    impl<Any: ?Sized + AsWordsMut> AsWordsMut for &mut Any {
-        #[inline]
-        fn as_words_mut<W: Word>(&mut self) -> &mut [W]
-        where
-            Self::Wx: From<W>,
-        {
-            Any::as_words_mut(self)
         }
     }
 }
