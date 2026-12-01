@@ -1,0 +1,35 @@
+[package]
+name                 = "ndarch"
+version.workspace    = true
+edition.workspace    = true
+license.workspace    = true
+repository.workspace = true
+authors.workspace    = true
+categories.workspace = true
+keywords.workspace   = true
+readme.workspace     = true
+description          = "Nd Architecture Library"
+
+[features]
+default     = []
+all         = ["rand"]
+std         = []
+rand        = ["dep:rand"]
+single-byte = []
+
+[dependencies]
+rand      = { workspace = true, optional = true }
+thiserror = { workspace = true }
+zerocopy  = { workspace = true }
+
+ndasm = { workspace = true }
+ndfwd = { workspace = true }
+ndops = { workspace = true }
+
+ndext = { workspace = true }
+
+[dev-dependencies]
+ndassert = { workspace = true }
+
+[lints]
+workspace = true

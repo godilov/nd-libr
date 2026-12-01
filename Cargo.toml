@@ -53,6 +53,7 @@ ndassert = { path = "proc/assert" }
 ndfwd    = { path = "proc/fwd" }
 ndops    = { path = "proc/ops" }
 
+ndarch   = { path = "lib/arch" }
 ndcrypto = { path = "lib/crypto" }
 ndevm    = { path = "lib/evm" }
 ndext    = { path = "lib/ext" }
