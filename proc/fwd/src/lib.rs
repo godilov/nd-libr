@@ -14,6 +14,7 @@ use syn::{
 
 mod kw {
     syn::custom_keyword!(any);
+    syn::custom_keyword!(ext);
     syn::custom_keyword!(dbg);
     syn::custom_keyword!(with);
 }
@@ -302,7 +303,7 @@ pub fn decl(attr: TokenStreamStd, decl: TokenStreamStd) -> TokenStreamStd {
     let attr = parse_macro_input!(attr as FwdDeclAttr);
 
     let quote = match &attr {
-        FwdDeclAttr::Raw(_) => decl.raw(),
+        FwdDeclAttr::Raw(_, _, _) => decl.raw(&attr),
         FwdDeclAttr::Any(_, _, any) => decl.any(any),
     };
 
@@ -411,7 +412,7 @@ pub fn def(attr: TokenStreamStd, def: TokenStreamStd) -> TokenStreamStd {
     };
 
     let module = format_ident!("__NdFwd{}Impl{}", &id, &ident);
-    let macros = format_ident!("__NdFwd{}", &id);
+    let macros = format_ident!("__NdFwd{}{}", &id, if attr.ext.is_some() { "Ext" } else { "" });
     let macros = quote! { #(#segs::)*#macros! };
 
     let types_fwd = attr.items.iter().filter_map(|item| match item {
@@ -608,7 +609,7 @@ struct FwdDecl {
 
 #[allow(unused)]
 enum FwdDeclAttr {
-    Raw(Option<kw::dbg>),
+    Raw(Option<kw::dbg>, Option<kw::ext>, Option<Token![?]>),
     Any(Option<kw::dbg>, kw::any, FwdDeclAny),
 }
 
@@ -663,6 +664,7 @@ enum FwdDef {
 #[allow(unused)]
 struct FwdDefAttr {
     dbg: Option<kw::dbg>,
+    ext: Option<kw::ext>,
     fwd: FwdAttr,
     colon: Token![:],
     path: Path,
@@ -707,14 +709,11 @@ impl Parse for FwdDecl {
 
 impl Parse for FwdDeclAttr {
     fn parse(input: ParseStream) -> Result<Self> {
-        let dbg = match input.peek(kw::dbg) {
-            true => Some(input.parse::<kw::dbg>()?),
-            false => None,
-        };
+        let dbg = input.parse()?;
 
         match input.peek(kw::any) {
             true => Ok(Self::Any(dbg, input.parse()?, input.parse()?)),
-            false => Ok(Self::Raw(dbg)),
+            false => Ok(Self::Raw(dbg, input.parse()?, input.parse()?)),
         }
     }
 }
@@ -728,33 +727,9 @@ impl Parse for FwdDeclAny {
         let lookahead = input.lookahead1();
 
         if lookahead.peek(Token![ref]) {
-            let token = input.parse()?;
-
-            let defaults = match input.peek(Token![!]) {
-                true => input.parse().ok(),
-                false => None,
-            };
-
-            let sized = match input.peek(Token![?]) {
-                true => input.parse().ok(),
-                false => None,
-            };
-
-            Ok(Self::Ref(token, defaults, sized))
+            Ok(Self::Ref(input.parse()?, input.parse()?, input.parse()?))
         } else if lookahead.peek(Token![mut]) {
-            let token = input.parse()?;
-
-            let defaults = match input.peek(Token![!]) {
-                true => input.parse().ok(),
-                false => None,
-            };
-
-            let sized = match input.peek(Token![?]) {
-                true => input.parse().ok(),
-                false => None,
-            };
-
-            Ok(Self::Mut(token, defaults, sized))
+            Ok(Self::Mut(input.parse()?, input.parse()?, input.parse()?))
         } else {
             Err(lookahead.error())
         }
@@ -790,6 +765,7 @@ impl Parse for FwdDef {
 impl Parse for FwdDefAttr {
     fn parse(input: ParseStream) -> Result<Self> {
         let dbg = input.parse()?;
+        let ext = input.parse()?;
         let fwd = input.parse()?;
         let colon = input.parse()?;
         let path = input.parse()?;
@@ -813,6 +789,7 @@ impl Parse for FwdDefAttr {
 
         Ok(Self {
             dbg,
+            ext,
             fwd,
             colon,
             path,
@@ -1317,10 +1294,11 @@ impl FwdType {
 }
 
 impl FwdDecl {
-    fn raw(&self) -> TokenStream {
+    fn raw(&self, attr: &FwdDeclAttr) -> TokenStream {
         let item = &self.item;
         let ident = &item.ident;
         let macros = format_ident!("__NdFwd{}", ident);
+        let macros_ext = format_ident!("__NdFwd{}Ext", ident);
 
         let supertraits = item.supertraits.iter();
         let gen_params = item.generics.params.iter();
@@ -1342,38 +1320,71 @@ impl FwdDecl {
         };
 
         let pattern = quote! { $self:ty, $ty:ty, ($($gen_params:tt)*), ($($gen_where:tt)*) };
+        let payload = quote! {
+            (@impl #pattern { $($tokens:tt)* }) => {
+                impl <#gen_params $($gen_params)*> #ident #gen_type for $self #gen_where $($gen_where)* {
+                    $($tokens)*
+                }
+            };
 
-        quote! {
-            #self
+            (@type #pattern) => {
+                #(#types_fwd)*
+            };
 
+            (@const #pattern) => {
+                #(#consts_fwd)*
+            };
+
+            (@fn #pattern) => {
+                #(#fns_fwd)*
+            };
+
+            (@fn! #pattern) => {
+                #(#fns_fwd_)*
+            };
+        };
+
+        let macro_impl = quote! {
             #[doc(hidden)]
             #[allow(unused_macros)]
             macro_rules! #macros {
-                (@impl #pattern { $($tokens:tt)* }) => {
-                    impl <#gen_params $($gen_params)*> #ident #gen_type for $self #gen_where $($gen_where)* {
-                        $($tokens)*
-                    }
-                };
-
-                (@type #pattern) => {
-                    #(#types_fwd)*
-                };
-
-                (@const #pattern) => {
-                    #(#consts_fwd)*
-                };
-
-                (@fn #pattern) => {
-                    #(#fns_fwd)*
-                };
-
-                (@fn! #pattern) => {
-                    #(#fns_fwd_)*
-                };
+                #payload
             }
 
             #[allow(unused_imports)]
             pub(crate) use #macros;
+        };
+
+        let macro_ext_impl = match attr.is_ext() {
+            false => quote! {},
+            true => match attr.is_exp() {
+                true => quote! {
+                    #[doc(hidden)]
+                    #[allow(unused_macros)]
+                    #[macro_export]
+                    macro_rules! #macros_ext {
+                        #payload
+                    }
+
+                    #[allow(unused_imports)]
+                    pub use #macros_ext;
+                },
+                false => quote! {
+                    #[doc(hidden)]
+                    #[allow(unused_macros)]
+                    #[macro_export]
+                    macro_rules! #macros_ext {
+                        #payload
+                    }
+                },
+            },
+        };
+
+        quote! {
+            #self
+
+            #macro_impl
+            #macro_ext_impl
         }
     }
 
@@ -1441,8 +1452,22 @@ impl FwdDecl {
 impl FwdDeclAttr {
     fn is_dbg(&self) -> bool {
         match self {
-            FwdDeclAttr::Raw(dbg) => dbg.is_some(),
+            FwdDeclAttr::Raw(dbg, _, _) => dbg.is_some(),
             FwdDeclAttr::Any(dbg, _, _) => dbg.is_some(),
+        }
+    }
+
+    fn is_ext(&self) -> bool {
+        match self {
+            FwdDeclAttr::Raw(_, ext, _) => ext.is_some(),
+            FwdDeclAttr::Any(_, _, _) => false,
+        }
+    }
+
+    fn is_exp(&self) -> bool {
+        match self {
+            FwdDeclAttr::Raw(_, _, exp) => !exp.is_some(),
+            FwdDeclAttr::Any(_, _, _) => false,
         }
     }
 }

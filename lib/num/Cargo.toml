@@ -29,7 +29,8 @@ ndasm = { workspace = true }
 ndfwd = { workspace = true }
 ndops = { workspace = true }
 
-ndext = { workspace = true }
+ndarch = { workspace = true }
+ndext  = { workspace = true }
 
 [dev-dependencies]
 anyhow    = { workspace = true }

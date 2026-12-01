@@ -665,7 +665,7 @@ pub mod word {
     }
 
     /// As words.
-    #[ndfwd::decl]
+    #[ndfwd::decl(ext)]
     #[ndfwd::decl(any ref?)]
     #[ndfwd::decl(any mut?)]
     pub trait AsWords {
@@ -674,7 +674,7 @@ pub mod word {
     }
 
     /// As words length.
-    #[ndfwd::decl]
+    #[ndfwd::decl(ext)]
     #[ndfwd::decl(any ref)]
     #[ndfwd::decl(any mut)]
     pub trait AsWordsLen: AsWords {
@@ -715,7 +715,7 @@ pub mod word {
     }
 
     /// As words slice (reference).
-    #[ndfwd::decl]
+    #[ndfwd::decl(ext)]
     #[ndfwd::decl(any ref?)]
     #[ndfwd::decl(any mut?)]
     pub trait AsWordsRef: AsWords {
@@ -753,7 +753,7 @@ pub mod word {
     }
 
     /// As words slice (mutable).
-    #[ndfwd::decl]
+    #[ndfwd::decl(ext)]
     #[ndfwd::decl(any mut!?)]
     pub trait AsWordsMut: AsWords + AsWordsRef {
         /// As words slice (mutable).
@@ -838,7 +838,7 @@ pub mod word {
     }
 
     /// As words array (reference, dyn).
-    #[ndfwd::decl]
+    #[ndfwd::decl(ext)]
     pub trait AsArrayDynRef: AsWordsLen + AsWordsRef {
         /// As words array (reference, dyn).
         ///
@@ -851,7 +851,7 @@ pub mod word {
     }
 
     /// As words array (mutable, dyn).
-    #[ndfwd::decl]
+    #[ndfwd::decl(ext)]
     pub trait AsArrayDynMut: AsWordsLen + AsWordsMut + AsArrayDynRef {
         /// As words array (mutable, dyn).
         ///
@@ -1460,7 +1460,7 @@ pub struct AlignedX<T>(pub T);
 pub struct Opaque<T>(pub T);
 
 /// Random.
-#[ndfwd::decl]
+#[ndfwd::decl(ext?)]
 pub trait Rand: Sized + Default + AsWordsRef + AsWordsMut {
     /// Creates random bytes.
     #[inline]

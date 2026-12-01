@@ -2,7 +2,9 @@
 
 use std::mem::{replace, take};
 
-use crate::{NdPow, NumUnsigned, arch::Rand};
+use ndarch::Rand;
+
+use crate::{NdPow, NumUnsigned};
 
 macro_rules! prime_impl {
     ($(($primitive:ty, $count:expr)),+ $(,)?) => {

@@ -8,6 +8,11 @@ use std::{
     str::FromStr,
 };
 
+use ndarch::{
+    Rand,
+    codec::{self, Codec, Decode, Encode},
+    word::{self, *},
+};
 use ndext::{
     convert::{NdFrom, NdFromStr, NdTryFrom, NdxFrom},
     iter::IteratorExt,
@@ -20,11 +25,6 @@ use crate::{
     CmpCt, Dir, EqCt, GeCt, GtCt, IsNegCt, IsOneCt, IsPosCt, IsZeroCt, LeCt, LtCt, MaskCt, Max, MaxCt, Min, MinCt,
     NdGcd, NdPow, NegxCt, Num, NumBinary, NumCt, NumExt, NumExtCt, NumFn, NumSigned, NumSignedCt, NumUnsigned,
     NumUnsignedCt, One, PosxCt, PowCt, RelCt, SelectCt, Sign, SignCt, Zero,
-    arch::{
-        Rand,
-        codec::{self, Codec, Decode, Encode},
-        word::{self, *},
-    },
     long::{
         radix::*,
         uops::{Expr, ExprMut, UopsRaw},
@@ -33,19 +33,19 @@ use crate::{
 
 macro_rules! signed {
     ($bits:expr) => {
-        $crate::long::Signed<{ ($bits as usize).div_ceil($crate::arch::word::Single::BITS as usize) }>
+        $crate::long::Signed<{ ($bits as usize).div_ceil(ndarch::word::Single::BITS as usize) }>
     };
 }
 
 macro_rules! unsigned {
     ($bits:expr) => {
-        $crate::long::Unsigned<{ ($bits as usize).div_ceil($crate::arch::word::Single::BITS as usize) }>
+        $crate::long::Unsigned<{ ($bits as usize).div_ceil(ndarch::word::Single::BITS as usize) }>
     };
 }
 
 macro_rules! bytes {
     ($bits:expr) => {
-        $crate::long::Bytes<{ ($bits as usize).div_ceil($crate::arch::word::Single::BITS as usize) }>
+        $crate::long::Bytes<{ ($bits as usize).div_ceil(ndarch::word::Single::BITS as usize) }>
     };
 }
 
@@ -4715,9 +4715,25 @@ pub mod radix {
     #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
     pub struct Dec;
 
-    /// Radix.
+    /// Bin radix.
+    #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+    pub struct Bin;
+
+    /// Oct radix.
+    #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+    pub struct Oct;
+
+    /// Hex radix.
+    #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+    pub struct Hex;
+
+    /// X64 radix.
+    #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+    pub struct X64;
+
+    /// Radix configuration.
     #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-    pub enum Radix<'str> {
+    pub enum RadixCfg<'str> {
         /// Dec radix.
         Dec(Dir, &'str str, codec::Dec),
 
@@ -4808,6 +4824,14 @@ pub mod radix {
         },
     }
 
+    /// Radix.
+    ///
+    /// For more info, see [module-level](crate::long) and [crate-level](crate) documentation.
+    pub trait Radix: Debug + Default + Clone + Copy + PartialEq + Eq {
+        /// Codec.
+        type Codec: Codec;
+    }
+
     /// Conversion to arbitrary digits iterator represented by [`Word`] with `exp`.
     ///
     /// For more info, see [module-level](crate::long) and [crate-level](crate) documentation.
@@ -4845,7 +4869,7 @@ pub mod radix {
         }
     }
 
-    impl<'str> TryFrom<(&'str str, &'static [Dir])> for Radix<'str> {
+    impl<'str> TryFrom<(&'str str, &'static [Dir])> for RadixCfg<'str> {
         type Error = Error;
 
         #[inline]
@@ -4874,16 +4898,16 @@ pub mod radix {
         }
     }
 
-    impl Radix<'_> {
+    impl RadixCfg<'_> {
         /// Direction.
         #[inline]
         pub fn dir(&self) -> Dir {
             match self {
-                Radix::Dec(dir, _, _) => *dir,
-                Radix::Bin(dir, _, _) => *dir,
-                Radix::Oct(dir, _, _) => *dir,
-                Radix::Hex(dir, _, _) => *dir,
-                Radix::X64(dir, _, _) => *dir,
+                RadixCfg::Dec(dir, _, _) => *dir,
+                RadixCfg::Bin(dir, _, _) => *dir,
+                RadixCfg::Oct(dir, _, _) => *dir,
+                RadixCfg::Hex(dir, _, _) => *dir,
+                RadixCfg::X64(dir, _, _) => *dir,
             }
         }
 
@@ -5006,6 +5030,22 @@ pub mod radix {
 
             (len, Some(len))
         }
+    }
+
+    impl Radix for Bin {
+        type Codec = ndarch::codec::Bin;
+    }
+
+    impl Radix for Oct {
+        type Codec = ndarch::codec::Oct;
+    }
+
+    impl Radix for Hex {
+        type Codec = ndarch::codec::Hex;
+    }
+
+    impl Radix for X64 {
+        type Codec = ndarch::codec::X64;
     }
 
     #[inline]
@@ -5351,7 +5391,7 @@ where
     #[inline]
     fn nd_try_from(iter: Iter, ctx: RadixImpl<W>) -> Result<Self, Self::Error> {
         match ctx.radix.is_pow2() {
-            false => Radix::try_parse(Self::default(), ctx.radix, iter.rev()),
+            false => RadixCfg::try_parse(Self::default(), ctx.radix, iter.rev()),
             true => Self::nd_try_from(
                 iter,
                 ExpImpl {
@@ -5372,7 +5412,7 @@ where
     #[inline]
     fn nd_try_from(iter: Iter, ctx: RadixImpl<W>) -> Result<Self, Self::Error> {
         match ctx.radix.is_pow2() {
-            false => Radix::try_parse(Self::default(), ctx.radix, iter.rev()),
+            false => RadixCfg::try_parse(Self::default(), ctx.radix, iter.rev()),
             true => Self::nd_try_from(
                 iter,
                 ExpImpl {
@@ -5406,18 +5446,18 @@ impl<const L: usize> FromStr for Signed<L> {
 
     #[inline]
     fn from_str(str: &str) -> Result<Self, Self::Err> {
-        let radix = Radix::try_from((str, &[Dir::POS, Dir::NEG][..]))?;
+        let radix = RadixCfg::try_from((str, &[Dir::POS, Dir::NEG][..]))?;
 
         match radix {
-            Radix::Dec(_, str, _) => Ok(Radix::try_parse(
+            RadixCfg::Dec(_, str, _) => Ok(RadixCfg::try_parse(
                 Self::default(),
                 10u8,
                 str.bytes().map(|byte| codec::Dec::DECODE[byte as usize]),
             )?),
-            Radix::Bin(_, str, _) => Self::default().try_decoded::<codec::Bin>(str.bytes().rev()),
-            Radix::Oct(_, str, _) => Self::default().try_decoded::<codec::Oct>(str.bytes().rev()),
-            Radix::Hex(_, str, _) => Self::default().try_decoded::<codec::Hex>(str.bytes().rev()),
-            Radix::X64(_, str, _) => Self::default().try_decoded::<codec::X64>(str.bytes().rev()),
+            RadixCfg::Bin(_, str, _) => Self::default().try_decoded::<codec::Bin>(str.bytes().rev()),
+            RadixCfg::Oct(_, str, _) => Self::default().try_decoded::<codec::Oct>(str.bytes().rev()),
+            RadixCfg::Hex(_, str, _) => Self::default().try_decoded::<codec::Hex>(str.bytes().rev()),
+            RadixCfg::X64(_, str, _) => Self::default().try_decoded::<codec::X64>(str.bytes().rev()),
         }
         .map(|long| uops::dirv(&long.0, radix.dir()).with(Self))
         .map_err(|_| radix::Error::InvalidPayload)
@@ -5429,18 +5469,18 @@ impl<const L: usize> FromStr for Unsigned<L> {
 
     #[inline]
     fn from_str(str: &str) -> Result<Self, Self::Err> {
-        let radix = Radix::try_from((str, &[][..]))?;
+        let radix = RadixCfg::try_from((str, &[][..]))?;
 
         match radix {
-            Radix::Dec(_, str, _) => Ok(Radix::try_parse(
+            RadixCfg::Dec(_, str, _) => Ok(RadixCfg::try_parse(
                 Self::default(),
                 10u8,
                 str.bytes().map(|byte| codec::Dec::DECODE[byte as usize]),
             )?),
-            Radix::Bin(_, str, _) => Self::default().try_decoded::<codec::Bin>(str.bytes().rev()),
-            Radix::Oct(_, str, _) => Self::default().try_decoded::<codec::Oct>(str.bytes().rev()),
-            Radix::Hex(_, str, _) => Self::default().try_decoded::<codec::Hex>(str.bytes().rev()),
-            Radix::X64(_, str, _) => Self::default().try_decoded::<codec::X64>(str.bytes().rev()),
+            RadixCfg::Bin(_, str, _) => Self::default().try_decoded::<codec::Bin>(str.bytes().rev()),
+            RadixCfg::Oct(_, str, _) => Self::default().try_decoded::<codec::Oct>(str.bytes().rev()),
+            RadixCfg::Hex(_, str, _) => Self::default().try_decoded::<codec::Hex>(str.bytes().rev()),
+            RadixCfg::X64(_, str, _) => Self::default().try_decoded::<codec::X64>(str.bytes().rev()),
         }
         .map_err(|_| radix::Error::InvalidPayload)
     }
@@ -5451,14 +5491,14 @@ impl<const L: usize> FromStr for Bytes<L> {
 
     #[inline]
     fn from_str(str: &str) -> Result<Self, Self::Err> {
-        let radix = Radix::try_from((str, &[][..]))?;
+        let radix = RadixCfg::try_from((str, &[][..]))?;
 
         match radix {
-            Radix::Dec(_, _, _) => Err(word::Error::InvalidEntry),
-            Radix::Bin(_, str, _) => Self::default().try_decoded::<codec::Bin>(str.bytes().rev()),
-            Radix::Oct(_, str, _) => Self::default().try_decoded::<codec::Oct>(str.bytes().rev()),
-            Radix::Hex(_, str, _) => Self::default().try_decoded::<codec::Hex>(str.bytes().rev()),
-            Radix::X64(_, str, _) => Self::default().try_decoded::<codec::X64>(str.bytes().rev()),
+            RadixCfg::Dec(_, _, _) => Err(word::Error::InvalidEntry),
+            RadixCfg::Bin(_, str, _) => Self::default().try_decoded::<codec::Bin>(str.bytes().rev()),
+            RadixCfg::Oct(_, str, _) => Self::default().try_decoded::<codec::Oct>(str.bytes().rev()),
+            RadixCfg::Hex(_, str, _) => Self::default().try_decoded::<codec::Hex>(str.bytes().rev()),
+            RadixCfg::X64(_, str, _) => Self::default().try_decoded::<codec::X64>(str.bytes().rev()),
         }
         .map_err(|_| radix::Error::InvalidPayload)
     }
@@ -5476,7 +5516,7 @@ impl<const L: usize> NdFromStr<Dec> for Signed<L> {
             _ => Ok((str, Dir::POS)),
         }?;
 
-        Radix::try_parse(Self::default(), 10u8, str.bytes().map(|byte| codec::Dec::DECODE[byte as usize]))
+        RadixCfg::try_parse(Self::default(), 10u8, str.bytes().map(|byte| codec::Dec::DECODE[byte as usize]))
             .map(|res| uops::dirv(&res.0, dir).with(Self))
     }
 }
@@ -5486,45 +5526,45 @@ impl<const L: usize> NdFromStr<Dec> for Unsigned<L> {
 
     #[inline]
     fn nd_from_str(str: &str, _: Dec) -> Result<Self, Self::Err> {
-        Radix::try_parse(Self::default(), 10u8, str.bytes().map(|byte| codec::Dec::DECODE[byte as usize]))
+        RadixCfg::try_parse(Self::default(), 10u8, str.bytes().map(|byte| codec::Dec::DECODE[byte as usize]))
     }
 }
 
-impl<const L: usize, C: Codec> NdFromStr<C> for Signed<L> {
+impl<const L: usize, R: Radix> NdFromStr<R> for Signed<L> {
     type Err = radix::Error;
 
     #[inline]
-    fn nd_from_str(str: &str, _: C) -> Result<Self, Self::Err> {
-        let payload = C::payload(str.as_bytes());
+    fn nd_from_str(str: &str, _: R) -> Result<Self, Self::Err> {
+        let payload = R::Codec::payload(str.as_bytes());
 
         Self::default()
-            .try_decoded::<C>(payload.iter().copied().rev())
+            .try_decoded::<R::Codec>(payload.iter().copied().rev())
             .map_err(|_| radix::Error::InvalidPayload)
     }
 }
 
-impl<const L: usize, C: Codec> NdFromStr<C> for Unsigned<L> {
+impl<const L: usize, R: Radix> NdFromStr<R> for Unsigned<L> {
     type Err = radix::Error;
 
     #[inline]
-    fn nd_from_str(str: &str, _: C) -> Result<Self, Self::Err> {
-        let payload = C::payload(str.as_bytes());
+    fn nd_from_str(str: &str, _: R) -> Result<Self, Self::Err> {
+        let payload = R::Codec::payload(str.as_bytes());
 
         Self::default()
-            .try_decoded::<C>(payload.iter().copied().rev())
+            .try_decoded::<R::Codec>(payload.iter().copied().rev())
             .map_err(|_| radix::Error::InvalidPayload)
     }
 }
 
-impl<const L: usize, C: Codec> NdFromStr<C> for Bytes<L> {
+impl<const L: usize, R: Radix> NdFromStr<R> for Bytes<L> {
     type Err = radix::Error;
 
     #[inline]
-    fn nd_from_str(str: &str, _: C) -> Result<Self, Self::Err> {
-        let payload = C::payload(str.as_bytes());
+    fn nd_from_str(str: &str, _: R) -> Result<Self, Self::Err> {
+        let payload = R::Codec::payload(str.as_bytes());
 
         Self::default()
-            .try_decoded::<C>(payload.iter().copied().rev())
+            .try_decoded::<R::Codec>(payload.iter().copied().rev())
             .map_err(|_| radix::Error::InvalidPayload)
     }
 }
@@ -7297,12 +7337,9 @@ mod tests {
     mod str {
         use ndext::convert::NdFromStr;
 
-        use crate::{
-            arch::codec::{Bin, Hex, Oct},
-            long::{
-                alias::{S64, U64},
-                radix::Dec,
-            },
+        use crate::long::{
+            alias::{S64, U64},
+            radix::*,
         };
 
         #[test]
@@ -8295,9 +8332,10 @@ mod tests {
     }
 
     mod uops {
+        use ndarch::word::Single;
+
         use crate::{
             Dir,
-            arch::word::Single,
             long::{
                 uops,
                 uops::{Expr, ExprMut},
