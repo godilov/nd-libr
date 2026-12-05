@@ -17,14 +17,14 @@ macro_rules! aligned_impl {
         $(aligned_impl!($aligned, $primitive);)+
     };
     ($aligned:ident, $primitive:ty $(,)?) => {
-        impl $aligned<$primitive> {
-            /// Aligned array length.
-            const LEN: usize = std::mem::align_of::<$aligned<()>>().div_ceil(<$primitive>::BITS as usize / 8);
+        impl ArrayInit for $aligned<$primitive> {
+            type Array = $aligned<[$primitive; <Self as ArrayInit>::LEN]>;
 
-            /// Aligned array.
+            const LEN: usize = std::mem::align_of::<$aligned<()>>().div_ceil(std::mem::size_of::<$primitive>());
+
             #[inline]
-            pub fn array() -> $aligned<[$primitive; Self::LEN]> {
-                $aligned::from([0; Self::LEN])
+            fn array() -> Self::Array {
+                $aligned::from([0; <Self as ArrayInit>::LEN])
             }
         }
 
@@ -52,7 +52,7 @@ macro_rules! word_def {
         /// assert_eq!(size_of::<Single>(), size_of::<usize>() * 1);
         /// ```
         ///
-        /// For more info, see [module-level](crate::arch::word) and [crate-level](crate) documentation.
+        /// For more info, see [module-level](crate::word) and [crate-level](crate) documentation.
         pub type Single = $single;
 
         /// Double CPU-word unsigned primitive.
@@ -65,7 +65,7 @@ macro_rules! word_def {
         /// assert_eq!(size_of::<Double>(), size_of::<usize>() * 2);
         /// ```
         ///
-        /// For more info, see [module-level](crate::arch::word) and [crate-level](crate) documentation.
+        /// For more info, see [module-level](crate::word) and [crate-level](crate) documentation.
         pub type Double = $double;
 
         $($tokens)*
@@ -267,7 +267,7 @@ pub mod word {
     //!
     //! **CPU-word related definitions**
     //!
-    //! For more info, see [module-level](crate::arch) and [crate-level](crate) documentation.
+    //! For more info, see [crate-level](crate) documentation.
 
     use std::ops::*;
 
@@ -521,15 +521,6 @@ pub mod word {
         impl<const L: usize> AsWordsLen for [isize; L] { const LEN: usize =  8 * L; }
     });
 
-    /// Add SIMD CPU-word unsigned primitive.
-    pub type AddSimd = u8;
-
-    /// Sub SIMD CPU-word unsigned primitive.
-    pub type SubSimd = u8;
-
-    /// Mul SIMD CPU-word unsigned primitive.
-    pub type MulSimd = u8;
-
     /// Words error.
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]
     pub enum Error {
@@ -547,7 +538,7 @@ pub mod word {
     /// assert_eq!(RADIX, Single::MAX as Double + 1);
     /// ```
     ///
-    /// For more info, see [module-level](crate::arch::word) and [crate-level](crate) documentation.
+    /// For more info, see [module-level](crate::word) and [crate-level](crate) documentation.
     pub const RADIX: Double = Single::MAX as Double + 1;
 
     /// Word-like primitive.
@@ -555,7 +546,7 @@ pub mod word {
     /// - On **64-bit** tragets, implemented for: [`usize`], [`u8`], [`u16`], [`u32`], [`u64`].
     /// - On **32-bit** tragets, implemented for: [`usize`], [`u8`], [`u16`], [`u32`].
     ///
-    /// For more info, see [module-level](crate::arch::word) and [crate-level](crate) documentation.
+    /// For more info, see [module-level](crate::word) and [crate-level](crate) documentation.
     #[rustfmt::skip]
     pub trait Word: 'static + Sized + Clone + Copy + From<u8>
         + PartialEq + Eq
@@ -668,7 +659,7 @@ pub mod word {
     }
 
     /// As words.
-    #[ndfwd::decl(ext)]
+    #[ndfwd::decl]
     #[ndfwd::decl(any ref?)]
     #[ndfwd::decl(any mut?)]
     pub trait AsWords {
@@ -677,7 +668,7 @@ pub mod word {
     }
 
     /// As words length.
-    #[ndfwd::decl(ext)]
+    #[ndfwd::decl]
     #[ndfwd::decl(any ref)]
     #[ndfwd::decl(any mut)]
     pub trait AsWordsLen: AsWords {
@@ -718,7 +709,7 @@ pub mod word {
     }
 
     /// As words slice (reference).
-    #[ndfwd::decl(ext)]
+    #[ndfwd::decl]
     #[ndfwd::decl(any ref?)]
     #[ndfwd::decl(any mut?)]
     pub trait AsWordsRef: AsWords {
@@ -756,7 +747,7 @@ pub mod word {
     }
 
     /// As words slice (mutable).
-    #[ndfwd::decl(ext)]
+    #[ndfwd::decl]
     #[ndfwd::decl(any mut!?)]
     pub trait AsWordsMut: AsWords + AsWordsRef {
         /// As words slice (mutable).
@@ -841,7 +832,7 @@ pub mod word {
     }
 
     /// As words array (reference, dyn).
-    #[ndfwd::decl(ext)]
+    #[ndfwd::decl]
     pub trait AsArrayDynRef: AsWordsLen + AsWordsRef {
         /// As words array (reference, dyn).
         ///
@@ -854,7 +845,7 @@ pub mod word {
     }
 
     /// As words array (mutable, dyn).
-    #[ndfwd::decl(ext)]
+    #[ndfwd::decl]
     pub trait AsArrayDynMut: AsWordsLen + AsWordsMut + AsArrayDynRef {
         /// As words array (mutable, dyn).
         ///
@@ -885,12 +876,40 @@ pub mod word {
     }
 }
 
+pub mod simd {
+    //! # SIMD
+    //!
+    //! **SIMD related definitions**
+    //!
+    //! For more info, see [crate-level](crate) documentation.
+
+    use super::*;
+
+    /// Add CPU-word unsigned primitive with SIMD capabilities.
+    pub type AddSimdWord = u8;
+
+    /// Sub CPU-word unsigned primitive with SIMD capabilities.
+    pub type SubSimdWord = u8;
+
+    /// Mul CPU-word unsigned primitive with SIMD capabilities.
+    pub type MulSimdWord = u8;
+
+    /// Add SIMD type.
+    pub type AddSimd = AlignedSimd<AddSimdWord>;
+
+    /// Sub SIMD type.
+    pub type SubSimd = AlignedSimd<SubSimdWord>;
+
+    /// Mul SIMD type.
+    pub type MulSimd = AlignedSimd<AddSimdWord>;
+}
+
 pub mod codec {
     //! # Codec
     //!
     //! **Codec (encode/decode) related definitions**
     //!
-    //! For more info, see [module-level](crate::arch) and [crate-level](crate) documentation.
+    //! For more info, see [crate-level](crate) documentation.
 
     use std::fmt::Formatter;
 
@@ -1279,7 +1298,7 @@ pub mod codec {
 /// assert_eq!((Aligned(1) / Aligned(2)), Aligned(1 / 2));
 /// ```
 ///
-/// For more info, see [module-level](crate::arch) and [crate-level](crate) documentation.
+/// For more info, see [crate-level](crate) documentation.
 #[rustfmt::skip]
 #[ndfwd::std(self.0 with T)]
 #[ndfwd::cmp(self.0 with T)]
@@ -1308,7 +1327,7 @@ pub struct Aligned<T>(pub T);
 
 /// Aligned to 32-bytes type.
 ///
-/// For more info, see [`Aligned`], [module-level](crate::arch) and [crate-level](crate) documentation.
+/// For more info, see [`Aligned`] and [crate-level](crate) documentation.
 #[ndfwd::std(self.0 with T)]
 #[ndfwd::cmp(self.0 with T)]
 #[ndfwd::fmt(self.0 with T)]
@@ -1329,7 +1348,7 @@ pub struct Aligned32<T>(pub T);
 
 /// Aligned to 64-bytes type.
 ///
-/// For more info, see [`Aligned`], [module-level](crate::arch) and [crate-level](crate) documentation.
+/// For more info, see [`Aligned`] and [crate-level](crate) documentation.
 #[ndfwd::std(self.0 with T)]
 #[ndfwd::cmp(self.0 with T)]
 #[ndfwd::fmt(self.0 with T)]
@@ -1350,7 +1369,7 @@ pub struct Aligned64<T>(pub T);
 
 /// Aligned to 128-bytes type.
 ///
-/// For more info, see [`Aligned`], [module-level](crate::arch) and [crate-level](crate) documentation.
+/// For more info, see [`Aligned`] and [crate-level](crate) documentation.
 #[ndfwd::std(self.0 with T)]
 #[ndfwd::cmp(self.0 with T)]
 #[ndfwd::fmt(self.0 with T)]
@@ -1384,7 +1403,7 @@ pub struct Aligned128<T>(pub T);
 /// | **WASM**     | **SIMD128** | 16 bytes  |
 /// | **Any**      | None        | 16 bytes  |
 ///
-/// For more info, see [module-level](crate::arch) and [crate-level](crate) documentation.
+/// For more info, see [`Aligned`] and [crate-level](crate) documentation.
 #[rustfmt::skip]
 #[ndfwd::std(self.0 with T)]
 #[ndfwd::cmp(self.0 with T)]
@@ -1429,13 +1448,13 @@ pub struct Aligned128<T>(pub T);
     target_feature = "avx512f",
     target_feature = "neon",
     target_feature = "simd128",
-)), repr(align(16)))]
+)), repr(align(1)))]
 #[derive(Debug, Default, Clone, Copy)]
 pub struct AlignedSimd<T>(pub T);
 
 /// Aligned to 4096-bytes type.
 ///
-/// For more info, see [`Aligned`], [module-level](crate::arch) and [crate-level](crate) documentation.
+/// For more info, see [`Aligned`] and [crate-level](crate) documentation.
 #[ndfwd::std(self.0 with T)]
 #[ndfwd::cmp(self.0 with T)]
 #[ndfwd::fmt(self.0 with T)]
@@ -1458,15 +1477,27 @@ pub struct AlignedX<T>(pub T);
 ///
 /// Forwards no traits (except [`Debug`], [`Default`], [`Clone`], [`Copy`]).
 ///
-/// For more info, see [Aligned], [module-level](crate::arch) and [crate-level](crate) documentation.
+/// For more info, see [crate-level](crate) documentation.
 #[derive(Debug, Default, Clone, Copy)]
 pub struct Opaque<T>(pub T);
 
 #[allow(unused)]
 trait NdForward {}
 
+/// Aligned array.
+pub trait ArrayInit {
+    /// Array type.
+    type Array;
+
+    /// Array length.
+    const LEN: usize;
+
+    /// Array init.
+    fn array() -> Self::Array;
+}
+
 /// Random.
-#[ndfwd::decl(ext?)]
+#[ndfwd::decl]
 pub trait Rand: Sized + Default + AsWordsRef + AsWordsMut {
     /// Creates random bytes.
     #[inline]
