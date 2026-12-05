@@ -2,12 +2,15 @@
 
 use std::fmt::{Binary, Debug, Display, LowerHex, Octal, UpperHex};
 
-use ndext::{convert::NdxFrom, iter::*};
+use ndext::{
+    convert::NdxFrom,
+    iter::IteratorExt,
+    ops::{Def, Mut, Ref, Relaxed, Saturating, Strict, Unbounded, Wrapping},
+};
 use thiserror::Error;
 use zerocopy::{FromBytes, Immutable, IntoBytes, transmute_mut, transmute_ref};
 
-use crate::codec::*;
-use crate::word::*;
+use crate::{codec::*, word::*};
 
 macro_rules! aligned_impl {
     ($aligned:ident [$($primitive:ty),+ $(,)?]) => {
@@ -1459,6 +1462,9 @@ pub struct AlignedX<T>(pub T);
 #[derive(Debug, Default, Clone, Copy)]
 pub struct Opaque<T>(pub T);
 
+#[allow(unused)]
+trait NdForward {}
+
 /// Random.
 #[ndfwd::decl(ext?)]
 pub trait Rand: Sized + Default + AsWordsRef + AsWordsMut {
@@ -1662,6 +1668,76 @@ aligned_impl!(AlignedX    [u8, u16, u32, u64, u128, usize]);
 
 words_impl!([i8, i16, i32, i64, i128, isize]);
 words_impl!([u8, u16, u32, u64, u128, usize]);
+
+#[ndfwd::def(self.0 with N: word::AsWords)]
+#[ndfwd::def(self.0 with N: word::AsWordsLen)]
+#[ndfwd::def(self.0 with N: word::AsWordsRef where Self: AsWords<Wx = N::Wx>)]
+#[ndfwd::def(self.0 with N: word::AsWordsMut where Self: AsWords<Wx = N::Wx>)]
+#[ndfwd::def(self.0 with N: word::AsArrayDynRef where Self: AsWords<Wx = N::Wx>)]
+#[ndfwd::def(self.0 with N: word::AsArrayDynMut where Self: AsWords<Wx = N::Wx>)]
+#[ndfwd::def(self.0 with N: Rand)]
+impl<N> NdForward for Def<N> {}
+
+#[ndfwd::def(self.0 with &'num N: word::AsWords)]
+#[ndfwd::def(self.0 with &'num N: word::AsWordsLen)]
+#[ndfwd::def(self.0 with &'num N: word::AsWordsRef where Self: AsWords<Wx = <&'num N as AsWords>::Wx>)]
+#[ndfwd::def(self.0 with &'num N: word::AsWordsMut where Self: AsWords<Wx = <&'num N as AsWords>::Wx>)]
+#[ndfwd::def(self.0 with &'num N: word::AsArrayDynRef where Self: AsWords<Wx = <&'num N as AsWords>::Wx>)]
+#[ndfwd::def(self.0 with &'num N: word::AsArrayDynMut where Self: AsWords<Wx = <&'num N as AsWords>::Wx>)]
+impl<'num, N> NdForward for Ref<'num, N> {}
+
+#[ndfwd::def(self.0 with &'num mut N: word::AsWords)]
+#[ndfwd::def(self.0 with &'num mut N: word::AsWordsLen)]
+#[ndfwd::def(self.0 with &'num mut N: word::AsWordsRef where Self: AsWords<Wx = <&'num mut N as AsWords>::Wx>)]
+#[ndfwd::def(self.0 with &'num mut N: word::AsWordsMut where Self: AsWords<Wx = <&'num mut N as AsWords>::Wx>)]
+#[ndfwd::def(self.0 with &'num mut N: word::AsArrayDynRef where Self: AsWords<Wx = <&'num mut N as AsWords>::Wx>)]
+#[ndfwd::def(self.0 with &'num mut N: word::AsArrayDynMut where Self: AsWords<Wx = <&'num mut N as AsWords>::Wx>)]
+impl<'num, N> NdForward for Mut<'num, N> {}
+
+#[ndfwd::def(self.0 with N: word::AsWords)]
+#[ndfwd::def(self.0 with N: word::AsWordsLen)]
+#[ndfwd::def(self.0 with N: word::AsWordsRef where Self: AsWords<Wx = N::Wx>)]
+#[ndfwd::def(self.0 with N: word::AsWordsMut where Self: AsWords<Wx = N::Wx>)]
+#[ndfwd::def(self.0 with N: word::AsArrayDynRef where Self: AsWords<Wx = N::Wx>)]
+#[ndfwd::def(self.0 with N: word::AsArrayDynMut where Self: AsWords<Wx = N::Wx>)]
+#[ndfwd::def(self.0 with N: Rand)]
+impl<N> NdForward for Strict<N> {}
+
+#[ndfwd::def(self.0 with N: word::AsWords)]
+#[ndfwd::def(self.0 with N: word::AsWordsLen)]
+#[ndfwd::def(self.0 with N: word::AsWordsRef where Self: AsWords<Wx = N::Wx>)]
+#[ndfwd::def(self.0 with N: word::AsWordsMut where Self: AsWords<Wx = N::Wx>)]
+#[ndfwd::def(self.0 with N: word::AsArrayDynRef where Self: AsWords<Wx = N::Wx>)]
+#[ndfwd::def(self.0 with N: word::AsArrayDynMut where Self: AsWords<Wx = N::Wx>)]
+#[ndfwd::def(self.0 with N: Rand)]
+impl<N> NdForward for Wrapping<N> {}
+
+#[ndfwd::def(self.0 with N: word::AsWords)]
+#[ndfwd::def(self.0 with N: word::AsWordsLen)]
+#[ndfwd::def(self.0 with N: word::AsWordsRef where Self: AsWords<Wx = N::Wx>)]
+#[ndfwd::def(self.0 with N: word::AsWordsMut where Self: AsWords<Wx = N::Wx>)]
+#[ndfwd::def(self.0 with N: word::AsArrayDynRef where Self: AsWords<Wx = N::Wx>)]
+#[ndfwd::def(self.0 with N: word::AsArrayDynMut where Self: AsWords<Wx = N::Wx>)]
+#[ndfwd::def(self.0 with N: Rand)]
+impl<N> NdForward for Saturating<N> {}
+
+#[ndfwd::def(self.0 with N: word::AsWords)]
+#[ndfwd::def(self.0 with N: word::AsWordsLen)]
+#[ndfwd::def(self.0 with N: word::AsWordsRef where Self: AsWords<Wx = N::Wx>)]
+#[ndfwd::def(self.0 with N: word::AsWordsMut where Self: AsWords<Wx = N::Wx>)]
+#[ndfwd::def(self.0 with N: word::AsArrayDynRef where Self: AsWords<Wx = N::Wx>)]
+#[ndfwd::def(self.0 with N: word::AsArrayDynMut where Self: AsWords<Wx = N::Wx>)]
+#[ndfwd::def(self.0 with N: Rand)]
+impl<N> NdForward for Unbounded<N> {}
+
+#[ndfwd::def(self.0 with N: word::AsWords)]
+#[ndfwd::def(self.0 with N: word::AsWordsLen)]
+#[ndfwd::def(self.0 with N: word::AsWordsRef where Self: AsWords<Wx = N::Wx>)]
+#[ndfwd::def(self.0 with N: word::AsWordsMut where Self: AsWords<Wx = N::Wx>)]
+#[ndfwd::def(self.0 with N: word::AsArrayDynRef where Self: AsWords<Wx = N::Wx>)]
+#[ndfwd::def(self.0 with N: word::AsArrayDynMut where Self: AsWords<Wx = N::Wx>)]
+#[ndfwd::def(self.0 with N: Rand)]
+impl<N> NdForward for Relaxed<N> {}
 
 #[cfg(test)]
 mod tests {

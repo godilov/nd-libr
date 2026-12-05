@@ -4,9 +4,6 @@ use std::{cmp::Ordering, fmt::Debug, marker::PhantomData};
 
 use ndext::ops::*;
 
-use ndarch::word::{AsArrayDynRef, AsWords, AsWordsLen, AsWordsMut, AsWordsRef, Error, Word};
-
-pub mod arch;
 pub mod long;
 pub mod prime;
 
@@ -1287,13 +1284,6 @@ impl<N: Num + NumUnsigned, M: Modulus<N>> From<N> for Modular<N, M> {
 ndops::def! { @stdbin (lhs: Sign, rhs: Sign) -> Sign, [* (lhs as i8) * (rhs as i8)] }
 ndops::def! { @stdbin (lhs:  Dir, rhs:  Dir) ->  Dir, [* (lhs as i8) * (rhs as i8)] }
 
-#[ndfwd::def(ext self.0 with N: ndarch::word::AsWords)]
-#[ndfwd::def(ext self.0 with N: ndarch::word::AsWordsLen)]
-#[ndfwd::def(ext self.0 with N: ndarch::word::AsWordsRef where Self: AsWords<Wx = N::Wx>)]
-#[ndfwd::def(ext self.0 with N: ndarch::word::AsWordsMut where Self: AsWords<Wx = N::Wx>)]
-#[ndfwd::def(ext self.0 with N: ndarch::word::AsArrayDynRef where Self: AsWords<Wx = N::Wx>)]
-#[ndfwd::def(ext self.0 with N: ndarch::word::AsArrayDynMut where Self: AsWords<Wx = N::Wx>)]
-#[ndfwd::def(ext self.0 with N: ndarch::Rand)]
 #[ndfwd::def(self.0 with N: NumFn)]
 #[ndfwd::def(self.0 with N: Num)]
 #[ndfwd::def(self.0 with N: NumExt {
@@ -1333,12 +1323,6 @@ ndops::def! { @stdbin (lhs:  Dir, rhs:  Dir) ->  Dir, [* (lhs as i8) * (rhs as i
 #[ndfwd::def(self.0 with N: PowCt!)]
 impl<N> NdForward for Def<N> {}
 
-#[ndfwd::def(ext self.0 with &'num N: ndarch::word::AsWords)]
-#[ndfwd::def(ext self.0 with &'num N: ndarch::word::AsWordsLen)]
-#[ndfwd::def(ext self.0 with &'num N: ndarch::word::AsWordsRef where Self: AsWords<Wx = <&'num N as AsWords>::Wx>)]
-#[ndfwd::def(ext self.0 with &'num N: ndarch::word::AsWordsMut where Self: AsWords<Wx = <&'num N as AsWords>::Wx>)]
-#[ndfwd::def(ext self.0 with &'num N: ndarch::word::AsArrayDynRef where Self: AsWords<Wx = <&'num N as AsWords>::Wx>)]
-#[ndfwd::def(ext self.0 with &'num N: ndarch::word::AsArrayDynMut where Self: AsWords<Wx = <&'num N as AsWords>::Wx>)]
 #[ndfwd::def(self.0 with &'num N: IsZeroCt)]
 #[ndfwd::def(self.0 with &'num N: IsOneCt)]
 #[ndfwd::def(self.0 with &'num N: IsPosCt)]
@@ -1355,12 +1339,6 @@ impl<N> NdForward for Def<N> {}
 #[ndfwd::def(self.0 with &'num N: SelectCt)]
 impl<'num, N> NdForward for Ref<'num, N> {}
 
-#[ndfwd::def(ext self.0 with &'num mut N: ndarch::word::AsWords)]
-#[ndfwd::def(ext self.0 with &'num mut N: ndarch::word::AsWordsLen)]
-#[ndfwd::def(ext self.0 with &'num mut N: ndarch::word::AsWordsRef where Self: AsWords<Wx = <&'num mut N as AsWords>::Wx>)]
-#[ndfwd::def(ext self.0 with &'num mut N: ndarch::word::AsWordsMut where Self: AsWords<Wx = <&'num mut N as AsWords>::Wx>)]
-#[ndfwd::def(ext self.0 with &'num mut N: ndarch::word::AsArrayDynRef where Self: AsWords<Wx = <&'num mut N as AsWords>::Wx>)]
-#[ndfwd::def(ext self.0 with &'num mut N: ndarch::word::AsArrayDynMut where Self: AsWords<Wx = <&'num mut N as AsWords>::Wx>)]
 #[ndfwd::def(self.0 with &'num mut N: IsZeroCt)]
 #[ndfwd::def(self.0 with &'num mut N: IsOneCt)]
 #[ndfwd::def(self.0 with &'num mut N: IsPosCt)]
@@ -1377,13 +1355,6 @@ impl<'num, N> NdForward for Ref<'num, N> {}
 #[ndfwd::def(self.0 with &'num mut N: SelectCt)]
 impl<'num, N> NdForward for Mut<'num, N> {}
 
-#[ndfwd::def(ext self.0 with N: ndarch::word::AsWords)]
-#[ndfwd::def(ext self.0 with N: ndarch::word::AsWordsLen)]
-#[ndfwd::def(ext self.0 with N: ndarch::word::AsWordsRef where Self: AsWords<Wx = N::Wx>)]
-#[ndfwd::def(ext self.0 with N: ndarch::word::AsWordsMut where Self: AsWords<Wx = N::Wx>)]
-#[ndfwd::def(ext self.0 with N: ndarch::word::AsArrayDynRef where Self: AsWords<Wx = N::Wx>)]
-#[ndfwd::def(ext self.0 with N: ndarch::word::AsArrayDynMut where Self: AsWords<Wx = N::Wx>)]
-#[ndfwd::def(ext self.0 with N: ndarch::Rand)]
 #[ndfwd::def(self.0 with N: NumFn)]
 #[ndfwd::def(self.0 with N: Num)]
 #[ndfwd::def(self.0 with N: NumExt where
@@ -1404,13 +1375,6 @@ impl<'num, N> NdForward for Mut<'num, N> {}
 #[ndfwd::def(self.0 with N: Max { const MAX: Self = Self(N::MAX); })]
 impl<N> NdForward for Strict<N> {}
 
-#[ndfwd::def(ext self.0 with N: ndarch::word::AsWords)]
-#[ndfwd::def(ext self.0 with N: ndarch::word::AsWordsLen)]
-#[ndfwd::def(ext self.0 with N: ndarch::word::AsWordsRef where Self: AsWords<Wx = N::Wx>)]
-#[ndfwd::def(ext self.0 with N: ndarch::word::AsWordsMut where Self: AsWords<Wx = N::Wx>)]
-#[ndfwd::def(ext self.0 with N: ndarch::word::AsArrayDynRef where Self: AsWords<Wx = N::Wx>)]
-#[ndfwd::def(ext self.0 with N: ndarch::word::AsArrayDynMut where Self: AsWords<Wx = N::Wx>)]
-#[ndfwd::def(ext self.0 with N: ndarch::Rand)]
 #[ndfwd::def(self.0 with N: NumFn)]
 #[ndfwd::def(self.0 with N: Num)]
 #[ndfwd::def(self.0 with N: NumExt where
@@ -1431,13 +1395,6 @@ impl<N> NdForward for Strict<N> {}
 #[ndfwd::def(self.0 with N: Max { const MAX: Self = Self(N::MAX); })]
 impl<N> NdForward for Wrapping<N> {}
 
-#[ndfwd::def(ext self.0 with N: ndarch::word::AsWords)]
-#[ndfwd::def(ext self.0 with N: ndarch::word::AsWordsLen)]
-#[ndfwd::def(ext self.0 with N: ndarch::word::AsWordsRef where Self: AsWords<Wx = N::Wx>)]
-#[ndfwd::def(ext self.0 with N: ndarch::word::AsWordsMut where Self: AsWords<Wx = N::Wx>)]
-#[ndfwd::def(ext self.0 with N: ndarch::word::AsArrayDynRef where Self: AsWords<Wx = N::Wx>)]
-#[ndfwd::def(ext self.0 with N: ndarch::word::AsArrayDynMut where Self: AsWords<Wx = N::Wx>)]
-#[ndfwd::def(ext self.0 with N: ndarch::Rand)]
 #[ndfwd::def(self.0 with N: NumFn)]
 #[ndfwd::def(self.0 with N: Num)]
 #[ndfwd::def(self.0 with N: NumExt where
@@ -1458,13 +1415,6 @@ impl<N> NdForward for Wrapping<N> {}
 #[ndfwd::def(self.0 with N: Max { const MAX: Self = Self(N::MAX); })]
 impl<N> NdForward for Saturating<N> {}
 
-#[ndfwd::def(ext self.0 with N: ndarch::word::AsWords)]
-#[ndfwd::def(ext self.0 with N: ndarch::word::AsWordsLen)]
-#[ndfwd::def(ext self.0 with N: ndarch::word::AsWordsRef where Self: AsWords<Wx = N::Wx>)]
-#[ndfwd::def(ext self.0 with N: ndarch::word::AsWordsMut where Self: AsWords<Wx = N::Wx>)]
-#[ndfwd::def(ext self.0 with N: ndarch::word::AsArrayDynRef where Self: AsWords<Wx = N::Wx>)]
-#[ndfwd::def(ext self.0 with N: ndarch::word::AsArrayDynMut where Self: AsWords<Wx = N::Wx>)]
-#[ndfwd::def(ext self.0 with N: ndarch::Rand)]
 #[ndfwd::def(self.0 with N: NumFn)]
 #[ndfwd::def(self.0 with N: Num)]
 #[ndfwd::def(self.0 with N: NumExt where
@@ -1485,13 +1435,6 @@ impl<N> NdForward for Saturating<N> {}
 #[ndfwd::def(self.0 with N: Max { const MAX: Self = Self(N::MAX); })]
 impl<N> NdForward for Unbounded<N> {}
 
-#[ndfwd::def(ext self.0 with N: ndarch::word::AsWords)]
-#[ndfwd::def(ext self.0 with N: ndarch::word::AsWordsLen)]
-#[ndfwd::def(ext self.0 with N: ndarch::word::AsWordsRef where Self: AsWords<Wx = N::Wx>)]
-#[ndfwd::def(ext self.0 with N: ndarch::word::AsWordsMut where Self: AsWords<Wx = N::Wx>)]
-#[ndfwd::def(ext self.0 with N: ndarch::word::AsArrayDynRef where Self: AsWords<Wx = N::Wx>)]
-#[ndfwd::def(ext self.0 with N: ndarch::word::AsArrayDynMut where Self: AsWords<Wx = N::Wx>)]
-#[ndfwd::def(ext self.0 with N: ndarch::Rand)]
 #[ndfwd::def(self.0 with N: NumFn)]
 #[ndfwd::def(self.0 with N: Num)]
 #[ndfwd::def(self.0 with N: NumExt where

@@ -5,8 +5,8 @@ use std::time::Duration;
 use criterion::{Criterion, criterion_group, criterion_main};
 use rand::{SeedableRng, rngs::StdRng};
 
-type SxWord = <ndnum::arch::word::Single as ndnum::NumExt>::Signed;
-type UxWord = <ndnum::arch::word::Single as ndnum::NumExt>::Unsigned;
+type SxWord = <ndarch::word::Single as ndnum::NumExt>::Signed;
+type UxWord = <ndarch::word::Single as ndnum::NumExt>::Unsigned;
 
 type Sx64 = ndnum::long::Signed<64>;
 type Ux64 = ndnum::long::Unsigned<64>;
@@ -128,8 +128,8 @@ fn uops_fn(c: &mut Criterion) {
 
 mod init {
     use criterion::{BenchmarkGroup, BenchmarkId, Throughput, measurement::WallTime};
+    use ndarch::Aligned;
     use ndext::convert::NdFrom;
-    use ndnum::arch::Aligned;
     use rand::{RngExt, rngs::StdRng};
 
     use super::{BITS, BYTES, Sx64, Ux64};
@@ -265,8 +265,8 @@ mod str {
     use std::str::FromStr;
 
     use criterion::{BenchmarkGroup, BenchmarkId, Throughput, measurement::WallTime};
+    use ndarch::Aligned;
     use ndext::convert::NdFrom;
-    use ndnum::arch::Aligned;
     use rand::{RngExt, rngs::StdRng};
 
     use super::{BYTES, Sx64, Ux64};
@@ -378,14 +378,12 @@ mod str {
 
 mod radix {
     use criterion::{BenchmarkGroup, BenchmarkId, Throughput, measurement::WallTime};
+    use ndarch::{Aligned, word::Single};
     use ndext::{
         convert::{NdFrom, NdTryFrom},
         iter::IteratorExt,
     };
-    use ndnum::{
-        arch::{Aligned, word::Single},
-        long::radix::*,
-    };
+    use ndnum::long::radix::*;
     use rand::{RngExt, rngs::StdRng};
 
     use super::{BYTES, Sx64, Ux64};
@@ -538,8 +536,8 @@ mod radix {
 
 mod ops {
     use criterion::{BenchmarkGroup, Throughput, measurement::WallTime};
+    use ndarch::Aligned;
     use ndext::ops::{Mut, Ref, Relaxed};
-    use ndnum::arch::Aligned;
 
     use crate::{BITS, PRIMES, SxWord, UxWord};
 
@@ -671,9 +669,9 @@ mod ops {
 
 mod uops {
     use criterion::{BenchmarkGroup, Throughput, measurement::WallTime};
+    use ndarch::Aligned;
     use ndnum::{
         Dir,
-        arch::Aligned,
         long::uops::{self, Expr, ExprMut},
     };
 
