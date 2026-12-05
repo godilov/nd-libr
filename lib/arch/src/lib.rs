@@ -48,7 +48,7 @@ macro_rules! word_def {
         ///
         /// ```rust
         /// # use std::mem::size_of;
-        /// # use ndnum::arch::word::*;
+        /// # use ndarch::word::*;
         /// assert_eq!(size_of::<Single>(), size_of::<usize>() * 1);
         /// ```
         ///
@@ -61,7 +61,7 @@ macro_rules! word_def {
         ///
         /// ```rust
         /// # use std::mem::size_of;
-        /// # use ndnum::arch::word::*;
+        /// # use ndarch::word::*;
         /// assert_eq!(size_of::<Double>(), size_of::<usize>() * 2);
         /// ```
         ///
@@ -543,7 +543,7 @@ pub mod word {
     /// # Examples
     ///
     /// ```rust
-    /// # use ndnum::arch::word::*;
+    /// # use ndarch::word::*;
     /// assert_eq!(RADIX, Single::MAX as Double + 1);
     /// ```
     ///
@@ -573,7 +573,7 @@ pub mod word {
         /// # Examples
         ///
         /// ```rust
-        /// # use ndnum::arch::word::*;
+        /// # use ndarch::word::*;
         /// assert_eq!(<u8 as Word>::BITS, u8::BITS as usize);
         /// assert_eq!(<u16 as Word>::BITS, u16::BITS as usize);
         /// ```
@@ -584,7 +584,7 @@ pub mod word {
         /// # Examples
         ///
         /// ```rust
-        /// # use ndnum::arch::word::*;
+        /// # use ndarch::word::*;
         /// assert_eq!(<u8 as Word>::BYTES, u8::BITS as usize / 8);
         /// assert_eq!(<u16 as Word>::BYTES, u16::BITS as usize / 8);
         /// ```
@@ -595,7 +595,7 @@ pub mod word {
         /// # Examples
         ///
         /// ```rust
-        /// # use ndnum::arch::word::*;
+        /// # use ndarch::word::*;
         /// assert_eq!(<u8 as Word>::ZERO, 0);
         /// assert_eq!(<u16 as Word>::ZERO, 0);
         /// ```
@@ -606,7 +606,7 @@ pub mod word {
         /// # Examples
         ///
         /// ```rust
-        /// # use ndnum::arch::word::*;
+        /// # use ndarch::word::*;
         /// assert_eq!(<u8 as Word>::ONE, 1);
         /// assert_eq!(<u16 as Word>::ONE, 1);
         /// ```
@@ -617,7 +617,7 @@ pub mod word {
         /// # Examples
         ///
         /// ```rust
-        /// # use ndnum::arch::word::*;
+        /// # use ndarch::word::*;
         /// assert_eq!(<u8 as Word>::ZERO, 0);
         /// assert_eq!(<u16 as Word>::ZERO, 0);
         /// ```
@@ -628,7 +628,7 @@ pub mod word {
         /// # Examples
         ///
         /// ```rust
-        /// # use ndnum::arch::word::*;
+        /// # use ndarch::word::*;
         /// assert_eq!(<u8 as Word>::ONE, 1);
         /// assert_eq!(<u16 as Word>::ONE, 1);
         /// ```
@@ -1257,7 +1257,7 @@ pub mod codec {
 ///
 /// ```rust
 /// # use std::mem::align_of;
-/// # use ndnum::arch::*;
+/// # use ndarch::*;
 /// #[cfg(target_arch = "x86")]
 /// assert_eq!(align_of::<Aligned::<usize>>(), 64);
 ///
