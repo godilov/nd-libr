@@ -1,6 +1,6 @@
 # NdArch Library
 
-**Architecture primitives definitions library**
+**Architecture-dependent primitives definitions library**
 
 ## Start
 

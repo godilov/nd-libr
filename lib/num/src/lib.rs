@@ -2,6 +2,7 @@
 
 use std::{cmp::Ordering, fmt::Debug, marker::PhantomData};
 
+use ndarch::{Aligned, Aligned32, Aligned64, Aligned128, AlignedSimd};
 use ndext::ops::*;
 
 pub mod long;
@@ -1476,6 +1477,186 @@ impl<N> NdForward for Unbounded<N> {}
 #[ndfwd::def(self.0 with N: PowCt!)]
 impl<N> NdForward for Relaxed<N> {}
 
+#[ndfwd::def(self.0 with T: NumFn)]
+#[ndfwd::def(self.0 with T: Num)]
+#[ndfwd::def(self.0 with T: NumExt)]
+#[ndfwd::def(self.0 with T: NumSigned)]
+#[ndfwd::def(self.0 with T: NumSignedCt)]
+#[ndfwd::def(self.0 with T: NumUnsigned)]
+#[ndfwd::def(self.0 with T: NumUnsignedCt)]
+#[ndfwd::def(self.0 with T: NumBinary)]
+#[ndfwd::def(self.0 with T: NumCt)]
+#[ndfwd::def(self.0 with T: NumExtCt)]
+#[ndfwd::def(self.0 with T: NdPow)]
+#[ndfwd::def(self.0 with T: NdGcd)]
+#[ndfwd::def(self.0 with T: NdGcdChecked)]
+#[ndfwd::def(self.0 with T: Zero { const ZERO: Self = Self(T::ZERO); })]
+#[ndfwd::def(self.0 with T: One { const ONE: Self = Self(T::ONE); })]
+#[ndfwd::def(self.0 with T: Min { const MIN: Self = Self(T::MIN); })]
+#[ndfwd::def(self.0 with T: Max { const MAX: Self = Self(T::MAX); })]
+#[ndfwd::def(self.0 with T: IsZeroCt)]
+#[ndfwd::def(self.0 with T: IsOneCt)]
+#[ndfwd::def(self.0 with T: IsPosCt)]
+#[ndfwd::def(self.0 with T: IsNegCt)]
+#[ndfwd::def(self.0 with T: EqCt)]
+#[ndfwd::def(self.0 with T: LtCt)]
+#[ndfwd::def(self.0 with T: GtCt)]
+#[ndfwd::def(self.0 with T: LeCt)]
+#[ndfwd::def(self.0 with T: GeCt)]
+#[ndfwd::def(self.0 with T: SignCt)]
+#[ndfwd::def(self.0 with T: CmpCt)]
+#[ndfwd::def(self.0 with T: MinCt)]
+#[ndfwd::def(self.0 with T: MaxCt)]
+#[ndfwd::def(self.0 with T: PosxCt)]
+#[ndfwd::def(self.0 with T: NegxCt)]
+#[ndfwd::def(self.0 with T: SelectCt)]
+#[ndfwd::def(self.0 with T: PowCt)]
+impl<T> NdForward for Aligned<T> {}
+
+#[ndfwd::def(self.0 with T: NumFn)]
+#[ndfwd::def(self.0 with T: Num)]
+#[ndfwd::def(self.0 with T: NumExt)]
+#[ndfwd::def(self.0 with T: NumSigned)]
+#[ndfwd::def(self.0 with T: NumSignedCt)]
+#[ndfwd::def(self.0 with T: NumUnsigned)]
+#[ndfwd::def(self.0 with T: NumUnsignedCt)]
+#[ndfwd::def(self.0 with T: NumBinary)]
+#[ndfwd::def(self.0 with T: NumCt)]
+#[ndfwd::def(self.0 with T: NumExtCt)]
+#[ndfwd::def(self.0 with T: NdPow)]
+#[ndfwd::def(self.0 with T: NdGcd)]
+#[ndfwd::def(self.0 with T: NdGcdChecked)]
+#[ndfwd::def(self.0 with T: Zero { const ZERO: Self = Self(T::ZERO); })]
+#[ndfwd::def(self.0 with T: One { const ONE: Self = Self(T::ONE); })]
+#[ndfwd::def(self.0 with T: Min { const MIN: Self = Self(T::MIN); })]
+#[ndfwd::def(self.0 with T: Max { const MAX: Self = Self(T::MAX); })]
+#[ndfwd::def(self.0 with T: IsZeroCt)]
+#[ndfwd::def(self.0 with T: IsOneCt)]
+#[ndfwd::def(self.0 with T: IsPosCt)]
+#[ndfwd::def(self.0 with T: IsNegCt)]
+#[ndfwd::def(self.0 with T: EqCt)]
+#[ndfwd::def(self.0 with T: LtCt)]
+#[ndfwd::def(self.0 with T: GtCt)]
+#[ndfwd::def(self.0 with T: LeCt)]
+#[ndfwd::def(self.0 with T: GeCt)]
+#[ndfwd::def(self.0 with T: SignCt)]
+#[ndfwd::def(self.0 with T: CmpCt)]
+#[ndfwd::def(self.0 with T: MinCt)]
+#[ndfwd::def(self.0 with T: MaxCt)]
+#[ndfwd::def(self.0 with T: PosxCt)]
+#[ndfwd::def(self.0 with T: NegxCt)]
+#[ndfwd::def(self.0 with T: SelectCt)]
+#[ndfwd::def(self.0 with T: PowCt)]
+impl<T> NdForward for Aligned32<T> {}
+
+#[ndfwd::def(self.0 with T: NumFn)]
+#[ndfwd::def(self.0 with T: Num)]
+#[ndfwd::def(self.0 with T: NumExt)]
+#[ndfwd::def(self.0 with T: NumSigned)]
+#[ndfwd::def(self.0 with T: NumSignedCt)]
+#[ndfwd::def(self.0 with T: NumUnsigned)]
+#[ndfwd::def(self.0 with T: NumUnsignedCt)]
+#[ndfwd::def(self.0 with T: NumBinary)]
+#[ndfwd::def(self.0 with T: NumCt)]
+#[ndfwd::def(self.0 with T: NumExtCt)]
+#[ndfwd::def(self.0 with T: NdPow)]
+#[ndfwd::def(self.0 with T: NdGcd)]
+#[ndfwd::def(self.0 with T: NdGcdChecked)]
+#[ndfwd::def(self.0 with T: Zero { const ZERO: Self = Self(T::ZERO); })]
+#[ndfwd::def(self.0 with T: One { const ONE: Self = Self(T::ONE); })]
+#[ndfwd::def(self.0 with T: Min { const MIN: Self = Self(T::MIN); })]
+#[ndfwd::def(self.0 with T: Max { const MAX: Self = Self(T::MAX); })]
+#[ndfwd::def(self.0 with T: IsZeroCt)]
+#[ndfwd::def(self.0 with T: IsOneCt)]
+#[ndfwd::def(self.0 with T: IsPosCt)]
+#[ndfwd::def(self.0 with T: IsNegCt)]
+#[ndfwd::def(self.0 with T: EqCt)]
+#[ndfwd::def(self.0 with T: LtCt)]
+#[ndfwd::def(self.0 with T: GtCt)]
+#[ndfwd::def(self.0 with T: LeCt)]
+#[ndfwd::def(self.0 with T: GeCt)]
+#[ndfwd::def(self.0 with T: SignCt)]
+#[ndfwd::def(self.0 with T: CmpCt)]
+#[ndfwd::def(self.0 with T: MinCt)]
+#[ndfwd::def(self.0 with T: MaxCt)]
+#[ndfwd::def(self.0 with T: PosxCt)]
+#[ndfwd::def(self.0 with T: NegxCt)]
+#[ndfwd::def(self.0 with T: SelectCt)]
+#[ndfwd::def(self.0 with T: PowCt)]
+impl<T> NdForward for Aligned64<T> {}
+
+#[ndfwd::def(self.0 with T: NumFn)]
+#[ndfwd::def(self.0 with T: Num)]
+#[ndfwd::def(self.0 with T: NumExt)]
+#[ndfwd::def(self.0 with T: NumSigned)]
+#[ndfwd::def(self.0 with T: NumSignedCt)]
+#[ndfwd::def(self.0 with T: NumUnsigned)]
+#[ndfwd::def(self.0 with T: NumUnsignedCt)]
+#[ndfwd::def(self.0 with T: NumBinary)]
+#[ndfwd::def(self.0 with T: NumCt)]
+#[ndfwd::def(self.0 with T: NumExtCt)]
+#[ndfwd::def(self.0 with T: NdPow)]
+#[ndfwd::def(self.0 with T: NdGcd)]
+#[ndfwd::def(self.0 with T: NdGcdChecked)]
+#[ndfwd::def(self.0 with T: Zero { const ZERO: Self = Self(T::ZERO); })]
+#[ndfwd::def(self.0 with T: One { const ONE: Self = Self(T::ONE); })]
+#[ndfwd::def(self.0 with T: Min { const MIN: Self = Self(T::MIN); })]
+#[ndfwd::def(self.0 with T: Max { const MAX: Self = Self(T::MAX); })]
+#[ndfwd::def(self.0 with T: IsZeroCt)]
+#[ndfwd::def(self.0 with T: IsOneCt)]
+#[ndfwd::def(self.0 with T: IsPosCt)]
+#[ndfwd::def(self.0 with T: IsNegCt)]
+#[ndfwd::def(self.0 with T: EqCt)]
+#[ndfwd::def(self.0 with T: LtCt)]
+#[ndfwd::def(self.0 with T: GtCt)]
+#[ndfwd::def(self.0 with T: LeCt)]
+#[ndfwd::def(self.0 with T: GeCt)]
+#[ndfwd::def(self.0 with T: SignCt)]
+#[ndfwd::def(self.0 with T: CmpCt)]
+#[ndfwd::def(self.0 with T: MinCt)]
+#[ndfwd::def(self.0 with T: MaxCt)]
+#[ndfwd::def(self.0 with T: PosxCt)]
+#[ndfwd::def(self.0 with T: NegxCt)]
+#[ndfwd::def(self.0 with T: SelectCt)]
+#[ndfwd::def(self.0 with T: PowCt)]
+impl<T> NdForward for Aligned128<T> {}
+
+#[ndfwd::def(self.0 with T: NumFn)]
+#[ndfwd::def(self.0 with T: Num)]
+#[ndfwd::def(self.0 with T: NumExt)]
+#[ndfwd::def(self.0 with T: NumSigned)]
+#[ndfwd::def(self.0 with T: NumSignedCt)]
+#[ndfwd::def(self.0 with T: NumUnsigned)]
+#[ndfwd::def(self.0 with T: NumUnsignedCt)]
+#[ndfwd::def(self.0 with T: NumBinary)]
+#[ndfwd::def(self.0 with T: NumCt)]
+#[ndfwd::def(self.0 with T: NumExtCt)]
+#[ndfwd::def(self.0 with T: NdPow)]
+#[ndfwd::def(self.0 with T: NdGcd)]
+#[ndfwd::def(self.0 with T: NdGcdChecked)]
+#[ndfwd::def(self.0 with T: Zero { const ZERO: Self = Self(T::ZERO); })]
+#[ndfwd::def(self.0 with T: One { const ONE: Self = Self(T::ONE); })]
+#[ndfwd::def(self.0 with T: Min { const MIN: Self = Self(T::MIN); })]
+#[ndfwd::def(self.0 with T: Max { const MAX: Self = Self(T::MAX); })]
+#[ndfwd::def(self.0 with T: IsZeroCt)]
+#[ndfwd::def(self.0 with T: IsOneCt)]
+#[ndfwd::def(self.0 with T: IsPosCt)]
+#[ndfwd::def(self.0 with T: IsNegCt)]
+#[ndfwd::def(self.0 with T: EqCt)]
+#[ndfwd::def(self.0 with T: LtCt)]
+#[ndfwd::def(self.0 with T: GtCt)]
+#[ndfwd::def(self.0 with T: LeCt)]
+#[ndfwd::def(self.0 with T: GeCt)]
+#[ndfwd::def(self.0 with T: SignCt)]
+#[ndfwd::def(self.0 with T: CmpCt)]
+#[ndfwd::def(self.0 with T: MinCt)]
+#[ndfwd::def(self.0 with T: MaxCt)]
+#[ndfwd::def(self.0 with T: PosxCt)]
+#[ndfwd::def(self.0 with T: NegxCt)]
+#[ndfwd::def(self.0 with T: SelectCt)]
+#[ndfwd::def(self.0 with T: PowCt)]
+impl<T> NdForward for AlignedSimd<T> {}
+
 impl<N: Num + NumUnsigned + NumBinary, const WIDTH: usize> Width<N, WIDTH> {
     const _CHECK: () = assert!(0 < WIDTH && WIDTH <= N::WIDTH);
 
@@ -1623,6 +1804,262 @@ pub(crate) fn select_ct<N: NumExtCt>(lhs: &N, rhs: &N, mask: MaskCt) -> N {
 mod tests {
     use super::*;
 
+    mod cmp {
+        use crate::*;
+
+        #[test]
+        fn signed_ct() {
+            #![allow(clippy::absurd_extreme_comparisons)]
+            #![allow(unused_comparisons)]
+
+            ndassert::check! { @eq (
+                lhs in ndassert::range!(i64, 56, 0).chain([-1, 0, 1]),
+                rhs in ndassert::range!(i64, 56, 1).chain([-1, 0, 1]),
+            ) [
+                (lhs.eq_ct(&rhs),  MaskCt::MAX * (lhs == rhs) as MaskCt),
+                (lhs.cmp_ct(&rhs), lhs.cmp(&rhs) as RelCt),
+                (lhs.sign_ct(),    lhs.cmp(&0)   as RelCt),
+
+                (lhs.is_zero_ct(), MaskCt::MAX * (lhs == 0)   as MaskCt),
+                (lhs.is_one_ct(),  MaskCt::MAX * (lhs == 1)   as MaskCt),
+                (lhs.is_pos_ct(),  MaskCt::MAX * (lhs >  0)   as MaskCt),
+                (lhs.is_neg_ct(),  MaskCt::MAX * (lhs <  0)   as MaskCt),
+                (lhs.lt_ct(&rhs),  MaskCt::MAX * (lhs <  rhs) as MaskCt),
+                (lhs.gt_ct(&rhs),  MaskCt::MAX * (lhs >  rhs) as MaskCt),
+                (lhs.le_ct(&rhs),  MaskCt::MAX * (lhs <= rhs) as MaskCt),
+                (lhs.ge_ct(&rhs),  MaskCt::MAX * (lhs >= rhs) as MaskCt),
+                (lhs.min_ct(&rhs), lhs.min(rhs)),
+                (lhs.max_ct(&rhs), lhs.max(rhs)),
+                (lhs.posx_ct(),    lhs.wrapping_abs()),
+                (lhs.negx_ct(),    lhs.wrapping_abs().wrapping_neg()),
+            ] }
+
+            ndassert::check! { @eq (
+                lhs in ndassert::range!(i64, 56, 0).chain([-1, 0, 1]).map(Aligned),
+                rhs in ndassert::range!(i64, 56, 1).chain([-1, 0, 1]).map(Aligned),
+            ) [
+                (lhs.eq_ct(&rhs),  MaskCt::MAX * (lhs == rhs) as MaskCt),
+                (lhs.cmp_ct(&rhs), lhs.0.cmp(&rhs.0) as RelCt),
+                (lhs.sign_ct(),    lhs.0.cmp(&0)     as RelCt),
+
+                (lhs.is_zero_ct(), MaskCt::MAX * (lhs.0 == 0) as MaskCt),
+                (lhs.is_one_ct(),  MaskCt::MAX * (lhs.0 == 1) as MaskCt),
+                (lhs.is_pos_ct(),  MaskCt::MAX * (lhs.0 >  0) as MaskCt),
+                (lhs.is_neg_ct(),  MaskCt::MAX * (lhs.0 <  0) as MaskCt),
+                (lhs.lt_ct(&rhs),  MaskCt::MAX * (lhs <  rhs) as MaskCt),
+                (lhs.gt_ct(&rhs),  MaskCt::MAX * (lhs >  rhs) as MaskCt),
+                (lhs.le_ct(&rhs),  MaskCt::MAX * (lhs <= rhs) as MaskCt),
+                (lhs.ge_ct(&rhs),  MaskCt::MAX * (lhs >= rhs) as MaskCt),
+                (lhs.min_ct(&rhs), Aligned(lhs.0.min(rhs.0))),
+                (lhs.max_ct(&rhs), Aligned(lhs.0.max(rhs.0))),
+                (lhs.posx_ct(),    Aligned(lhs.0.wrapping_abs())),
+                (lhs.negx_ct(),    Aligned(lhs.0.wrapping_abs().wrapping_neg())),
+            ] }
+        }
+
+        #[test]
+        fn unsigned_ct() {
+            #![allow(clippy::absurd_extreme_comparisons)]
+            #![allow(unused_comparisons)]
+
+            ndassert::check! { @eq (
+                lhs in ndassert::range!(u64, 56, 0).chain([0, 1]),
+                rhs in ndassert::range!(u64, 56, 1).chain([0, 1]),
+            ) [
+                (lhs.eq_ct(&rhs),  MaskCt::MAX * (lhs == rhs) as MaskCt),
+                (lhs.cmp_ct(&rhs), lhs.cmp(&rhs) as RelCt),
+                (lhs.sign_ct(),    lhs.cmp(&0)   as RelCt),
+
+                (lhs.is_zero_ct(), MaskCt::MAX * (lhs == 0)   as MaskCt),
+                (lhs.is_one_ct(),  MaskCt::MAX * (lhs == 1)   as MaskCt),
+                (lhs.is_pos_ct(),  MaskCt::MAX * (lhs >  0)   as MaskCt),
+                (lhs.is_neg_ct(),  MaskCt::MAX * (lhs <  0)   as MaskCt),
+                (lhs.lt_ct(&rhs),  MaskCt::MAX * (lhs <  rhs) as MaskCt),
+                (lhs.gt_ct(&rhs),  MaskCt::MAX * (lhs >  rhs) as MaskCt),
+                (lhs.le_ct(&rhs),  MaskCt::MAX * (lhs <= rhs) as MaskCt),
+                (lhs.ge_ct(&rhs),  MaskCt::MAX * (lhs >= rhs) as MaskCt),
+                (lhs.min_ct(&rhs), lhs.min(rhs)),
+                (lhs.max_ct(&rhs), lhs.max(rhs)),
+            ] }
+
+            ndassert::check! { @eq (
+                lhs in ndassert::range!(u64, 56, 0).chain([0, 1]).map(Aligned),
+                rhs in ndassert::range!(u64, 56, 1).chain([0, 1]).map(Aligned),
+            ) [
+                (lhs.eq_ct(&rhs),  MaskCt::MAX * (lhs == rhs) as MaskCt),
+                (lhs.cmp_ct(&rhs), lhs.0.cmp(&rhs.0) as RelCt),
+                (lhs.sign_ct(),    lhs.0.cmp(&0)     as RelCt),
+
+                (lhs.is_zero_ct(), MaskCt::MAX * (lhs.0 == 0) as MaskCt),
+                (lhs.is_one_ct(),  MaskCt::MAX * (lhs.0 == 1) as MaskCt),
+                (lhs.is_pos_ct(),  MaskCt::MAX * (lhs.0 >  0) as MaskCt),
+                (lhs.is_neg_ct(),  MaskCt::MAX * (lhs.0 <  0) as MaskCt),
+                (lhs.lt_ct(&rhs),  MaskCt::MAX * (lhs <  rhs) as MaskCt),
+                (lhs.gt_ct(&rhs),  MaskCt::MAX * (lhs >  rhs) as MaskCt),
+                (lhs.le_ct(&rhs),  MaskCt::MAX * (lhs <= rhs) as MaskCt),
+                (lhs.ge_ct(&rhs),  MaskCt::MAX * (lhs >= rhs) as MaskCt),
+                (lhs.min_ct(&rhs), Aligned(lhs.0.min(rhs.0))),
+                (lhs.max_ct(&rhs), Aligned(lhs.0.max(rhs.0))),
+            ] }
+        }
+    }
+
+    mod aligned {
+        use ndarch::Aligned;
+
+        use crate::long::alias::{S64, U64};
+
+        #[test]
+        fn signed() {
+            ndassert::check! { @eq (
+                lhs in ndassert::range!(i64, 60, 0).map(S64::from),
+                rhs in ndassert::range!(i64, 60, 1).map(S64::from),
+            ) [
+                ndassert::catch!(Aligned(lhs) + Aligned(rhs), Aligned(lhs + rhs)),
+                ndassert::catch!(Aligned(lhs) - Aligned(rhs), Aligned(lhs - rhs)),
+                ndassert::catch!(Aligned(lhs) * Aligned(rhs), Aligned(lhs * rhs)),
+                ndassert::catch!(Aligned(lhs) / Aligned(rhs), Aligned(lhs / rhs)),
+                ndassert::catch!(Aligned(lhs) % Aligned(rhs), Aligned(lhs % rhs)),
+
+                (Aligned(lhs) | Aligned(rhs), Aligned(lhs | rhs)),
+                (Aligned(lhs) & Aligned(rhs), Aligned(lhs & rhs)),
+                (Aligned(lhs) ^ Aligned(rhs), Aligned(lhs ^ rhs)),
+
+                ndassert::catch!({ let mut val = Aligned(lhs); val += Aligned(rhs); val }, Aligned(lhs + rhs)),
+                ndassert::catch!({ let mut val = Aligned(lhs); val -= Aligned(rhs); val }, Aligned(lhs - rhs)),
+                ndassert::catch!({ let mut val = Aligned(lhs); val *= Aligned(rhs); val }, Aligned(lhs * rhs)),
+                ndassert::catch!({ let mut val = Aligned(lhs); val /= Aligned(rhs); val }, Aligned(lhs / rhs)),
+                ndassert::catch!({ let mut val = Aligned(lhs); val %= Aligned(rhs); val }, Aligned(lhs % rhs)),
+
+                ({ let mut val = Aligned(lhs); val |= Aligned(rhs); val }, Aligned(lhs | rhs)),
+                ({ let mut val = Aligned(lhs); val &= Aligned(rhs); val }, Aligned(lhs & rhs)),
+                ({ let mut val = Aligned(lhs); val ^= Aligned(rhs); val }, Aligned(lhs ^ rhs)),
+            ] }
+
+            ndassert::check! { @eq (
+                lhs in ndassert::range!(i64, 60).map(S64::from),
+                rhs in 0..96,
+            ) [
+                ndassert::catch!(Aligned(lhs) << rhs, Aligned(lhs << rhs)),
+                ndassert::catch!(Aligned(lhs) >> rhs, Aligned(lhs >> rhs)),
+
+                ndassert::catch!({ let mut val = Aligned(lhs); val <<= rhs; val }, Aligned(lhs << rhs)),
+                ndassert::catch!({ let mut val = Aligned(lhs); val >>= rhs; val }, Aligned(lhs >> rhs)),
+            ] }
+        }
+
+        #[test]
+        fn unsigned() {
+            ndassert::check! { @eq (
+                lhs in ndassert::range!(u64, 60, 0).map(U64::from),
+                rhs in ndassert::range!(u64, 60, 1).map(U64::from),
+            ) [
+                ndassert::catch!(Aligned(lhs) + Aligned(rhs), Aligned(lhs + rhs)),
+                ndassert::catch!(Aligned(lhs) - Aligned(rhs), Aligned(lhs - rhs)),
+                ndassert::catch!(Aligned(lhs) * Aligned(rhs), Aligned(lhs * rhs)),
+                ndassert::catch!(Aligned(lhs) / Aligned(rhs), Aligned(lhs / rhs)),
+                ndassert::catch!(Aligned(lhs) % Aligned(rhs), Aligned(lhs % rhs)),
+
+                (Aligned(lhs) | Aligned(rhs), Aligned(lhs | rhs)),
+                (Aligned(lhs) & Aligned(rhs), Aligned(lhs & rhs)),
+                (Aligned(lhs) ^ Aligned(rhs), Aligned(lhs ^ rhs)),
+
+                ndassert::catch!({ let mut val = Aligned(lhs); val += Aligned(rhs); val }, Aligned(lhs + rhs)),
+                ndassert::catch!({ let mut val = Aligned(lhs); val -= Aligned(rhs); val }, Aligned(lhs - rhs)),
+                ndassert::catch!({ let mut val = Aligned(lhs); val *= Aligned(rhs); val }, Aligned(lhs * rhs)),
+                ndassert::catch!({ let mut val = Aligned(lhs); val /= Aligned(rhs); val }, Aligned(lhs / rhs)),
+                ndassert::catch!({ let mut val = Aligned(lhs); val %= Aligned(rhs); val }, Aligned(lhs % rhs)),
+
+                ({ let mut val = Aligned(lhs); val |= Aligned(rhs); val }, Aligned(lhs | rhs)),
+                ({ let mut val = Aligned(lhs); val &= Aligned(rhs); val }, Aligned(lhs & rhs)),
+                ({ let mut val = Aligned(lhs); val ^= Aligned(rhs); val }, Aligned(lhs ^ rhs)),
+            ] }
+
+            ndassert::check! { @eq (
+                lhs in ndassert::range!(u64, 60).map(U64::from),
+                rhs in 0..96,
+            ) [
+                ndassert::catch!(Aligned(lhs) << rhs, Aligned(lhs << rhs)),
+                ndassert::catch!(Aligned(lhs) >> rhs, Aligned(lhs >> rhs)),
+
+                ndassert::catch!({ let mut val = Aligned(lhs); val <<= rhs; val }, Aligned(lhs << rhs)),
+                ndassert::catch!({ let mut val = Aligned(lhs); val >>= rhs; val }, Aligned(lhs >> rhs)),
+            ] }
+        }
+
+        #[test]
+        fn signed_single() {
+            ndassert::check! { @eq (
+                lhs in ndassert::range!(i64, 60, 0).map(S64::from),
+                rhs in ndassert::range!(i64, 60, 1),
+            ) [
+                ndassert::catch!(Aligned(lhs) + Aligned(rhs), Aligned(lhs + rhs)),
+                ndassert::catch!(Aligned(lhs) - Aligned(rhs), Aligned(lhs - rhs)),
+                ndassert::catch!(Aligned(lhs) * Aligned(rhs), Aligned(lhs * rhs)),
+                ndassert::catch!(Aligned(lhs) / Aligned(rhs), Aligned(lhs / rhs)),
+                ndassert::catch!(Aligned(lhs) % Aligned(rhs), Aligned(lhs % rhs)),
+
+                ndassert::catch!(Aligned(rhs) + Aligned(lhs), Aligned(rhs + lhs)),
+                ndassert::catch!(Aligned(rhs) - Aligned(lhs), Aligned(rhs - lhs)),
+                ndassert::catch!(Aligned(rhs) * Aligned(lhs), Aligned(rhs * lhs)),
+
+                (Aligned(lhs) | Aligned(rhs), Aligned(lhs | rhs)),
+                (Aligned(lhs) & Aligned(rhs), Aligned(lhs & rhs)),
+                (Aligned(lhs) ^ Aligned(rhs), Aligned(lhs ^ rhs)),
+
+                (Aligned(rhs) | Aligned(lhs), Aligned(rhs | lhs)),
+                (Aligned(rhs) & Aligned(lhs), Aligned(rhs & lhs)),
+                (Aligned(rhs) ^ Aligned(lhs), Aligned(rhs ^ lhs)),
+
+                ndassert::catch!({ let mut val = Aligned(lhs); val += Aligned(rhs); val }, Aligned(lhs + rhs)),
+                ndassert::catch!({ let mut val = Aligned(lhs); val -= Aligned(rhs); val }, Aligned(lhs - rhs)),
+                ndassert::catch!({ let mut val = Aligned(lhs); val *= Aligned(rhs); val }, Aligned(lhs * rhs)),
+                ndassert::catch!({ let mut val = Aligned(lhs); val /= Aligned(rhs); val }, Aligned(lhs / rhs)),
+                ndassert::catch!({ let mut val = Aligned(lhs); val %= Aligned(rhs); val }, Aligned(lhs % rhs)),
+
+                ({ let mut val = Aligned(lhs); val |= Aligned(rhs); val }, Aligned(lhs | rhs)),
+                ({ let mut val = Aligned(lhs); val &= Aligned(rhs); val }, Aligned(lhs & rhs)),
+                ({ let mut val = Aligned(lhs); val ^= Aligned(rhs); val }, Aligned(lhs ^ rhs)),
+            ] }
+        }
+
+        #[test]
+        fn unsigned_single() {
+            ndassert::check! { @eq (
+                lhs in ndassert::range!(u64, 60, 0).map(U64::from),
+                rhs in ndassert::range!(u64, 60, 1),
+            ) [
+                ndassert::catch!(Aligned(lhs) + Aligned(rhs), Aligned(lhs + rhs)),
+                ndassert::catch!(Aligned(lhs) - Aligned(rhs), Aligned(lhs - rhs)),
+                ndassert::catch!(Aligned(lhs) * Aligned(rhs), Aligned(lhs * rhs)),
+                ndassert::catch!(Aligned(lhs) / Aligned(rhs), Aligned(lhs / rhs)),
+                ndassert::catch!(Aligned(lhs) % Aligned(rhs), Aligned(lhs % rhs)),
+
+                ndassert::catch!(Aligned(rhs) + Aligned(lhs), Aligned(rhs + lhs)),
+                ndassert::catch!(Aligned(rhs) - Aligned(lhs), Aligned(rhs - lhs)),
+                ndassert::catch!(Aligned(rhs) * Aligned(lhs), Aligned(rhs * lhs)),
+
+                (Aligned(lhs) | Aligned(rhs), Aligned(lhs | rhs)),
+                (Aligned(lhs) & Aligned(rhs), Aligned(lhs & rhs)),
+                (Aligned(lhs) ^ Aligned(rhs), Aligned(lhs ^ rhs)),
+
+                (Aligned(rhs) | Aligned(lhs), Aligned(rhs | lhs)),
+                (Aligned(rhs) & Aligned(lhs), Aligned(rhs & lhs)),
+                (Aligned(rhs) ^ Aligned(lhs), Aligned(rhs ^ lhs)),
+
+                ndassert::catch!({ let mut val = Aligned(lhs); val += Aligned(rhs); val }, Aligned(lhs + rhs)),
+                ndassert::catch!({ let mut val = Aligned(lhs); val -= Aligned(rhs); val }, Aligned(lhs - rhs)),
+                ndassert::catch!({ let mut val = Aligned(lhs); val *= Aligned(rhs); val }, Aligned(lhs * rhs)),
+                ndassert::catch!({ let mut val = Aligned(lhs); val /= Aligned(rhs); val }, Aligned(lhs / rhs)),
+                ndassert::catch!({ let mut val = Aligned(lhs); val %= Aligned(rhs); val }, Aligned(lhs % rhs)),
+
+                ({ let mut val = Aligned(lhs); val |= Aligned(rhs); val }, Aligned(lhs | rhs)),
+                ({ let mut val = Aligned(lhs); val &= Aligned(rhs); val }, Aligned(lhs & rhs)),
+                ({ let mut val = Aligned(lhs); val ^= Aligned(rhs); val }, Aligned(lhs ^ rhs)),
+            ] }
+        }
+    }
+
     #[test]
     fn gcd() {
         ndassert::check! { @eq (val in ndassert::range!(u64, 48).filter(|&val| val < u64::MAX).map(|val| val + 1)) [
@@ -1736,23 +2173,23 @@ mod tests {
         const MOD: u64 = ndassert::prime!(32);
 
         for value in ndassert::range!(u32, 24).map(|x| x as u64) {
-            let mut acc = Wrapping(1u64);
+            let mut acc = Relaxed(1u64);
 
             for exp in 0..EXP {
-                assert_eq!(acc, Wrapping(value).nd_pow(Wrapping(exp)));
+                assert_eq!(acc, Relaxed(value).nd_pow(Relaxed(exp)));
 
-                acc *= Wrapping(value);
+                acc *= Relaxed(value);
             }
         }
 
         for value in ndassert::range!(u32, 24).map(|x| x as u64) {
-            let mut acc = Wrapping(1u64);
+            let mut acc = Relaxed(1u64);
 
             for exp in 0..EXP {
-                assert_eq!(acc, Wrapping(value).nd_powrem(Wrapping(exp), &Wrapping(MOD)));
+                assert_eq!(acc, Relaxed(value).nd_powrem(Relaxed(exp), &Relaxed(MOD)));
 
-                acc *= Wrapping(value);
-                acc %= Wrapping(MOD);
+                acc *= Relaxed(value);
+                acc %= Relaxed(MOD);
             }
         }
     }
@@ -1782,54 +2219,6 @@ mod tests {
                 acc %= Relaxed(MOD);
             }
         }
-    }
-
-    #[test]
-    fn cmp_ct() {
-        #![allow(clippy::absurd_extreme_comparisons)]
-        #![allow(unused_comparisons)]
-
-        ndassert::check! { @eq (
-            lhs in ndassert::range!(i64, 56, 0).chain([-1, 0, 1]),
-            rhs in ndassert::range!(i64, 56, 1).chain([-1, 0, 1]),
-        ) [
-            (lhs.eq_ct(&rhs),  MaskCt::MAX * (lhs == rhs) as MaskCt),
-            (lhs.cmp_ct(&rhs), lhs.cmp(&rhs) as RelCt),
-            (lhs.sign_ct(),    lhs.cmp(&0)   as RelCt),
-
-            (lhs.is_zero_ct(), MaskCt::MAX * (lhs == 0)   as MaskCt),
-            (lhs.is_one_ct(),  MaskCt::MAX * (lhs == 1)   as MaskCt),
-            (lhs.is_pos_ct(),  MaskCt::MAX * (lhs >  0)   as MaskCt),
-            (lhs.is_neg_ct(),  MaskCt::MAX * (lhs <  0)   as MaskCt),
-            (lhs.lt_ct(&rhs),  MaskCt::MAX * (lhs <  rhs) as MaskCt),
-            (lhs.gt_ct(&rhs),  MaskCt::MAX * (lhs >  rhs) as MaskCt),
-            (lhs.le_ct(&rhs),  MaskCt::MAX * (lhs <= rhs) as MaskCt),
-            (lhs.ge_ct(&rhs),  MaskCt::MAX * (lhs >= rhs) as MaskCt),
-            (lhs.min_ct(&rhs), lhs.min(rhs)),
-            (lhs.max_ct(&rhs), lhs.max(rhs)),
-            (lhs.posx_ct(),    lhs.wrapping_abs()),
-            (lhs.negx_ct(),    lhs.wrapping_abs().wrapping_neg()),
-        ] }
-
-        ndassert::check! { @eq (
-            lhs in ndassert::range!(u64, 56, 0).chain([0, 1]),
-            rhs in ndassert::range!(u64, 56, 1).chain([0, 1]),
-        ) [
-            (lhs.eq_ct(&rhs),  MaskCt::MAX * (lhs == rhs) as MaskCt),
-            (lhs.cmp_ct(&rhs), lhs.cmp(&rhs) as RelCt),
-            (lhs.sign_ct(),    lhs.cmp(&0)   as RelCt),
-
-            (lhs.is_zero_ct(), MaskCt::MAX * (lhs == 0)   as MaskCt),
-            (lhs.is_one_ct(),  MaskCt::MAX * (lhs == 1)   as MaskCt),
-            (lhs.is_pos_ct(),  MaskCt::MAX * (lhs >  0)   as MaskCt),
-            (lhs.is_neg_ct(),  MaskCt::MAX * (lhs <  0)   as MaskCt),
-            (lhs.lt_ct(&rhs),  MaskCt::MAX * (lhs <  rhs) as MaskCt),
-            (lhs.gt_ct(&rhs),  MaskCt::MAX * (lhs >  rhs) as MaskCt),
-            (lhs.le_ct(&rhs),  MaskCt::MAX * (lhs <= rhs) as MaskCt),
-            (lhs.ge_ct(&rhs),  MaskCt::MAX * (lhs >= rhs) as MaskCt),
-            (lhs.min_ct(&rhs), lhs.min(rhs)),
-            (lhs.max_ct(&rhs), lhs.max(rhs)),
-        ] }
     }
 
     #[test]

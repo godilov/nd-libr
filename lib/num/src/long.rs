@@ -7555,6 +7555,95 @@ mod tests {
         }
     }
 
+    mod cmp {
+        use crate::{
+            long::alias::{S64, U64},
+            *,
+        };
+
+        #[test]
+        fn signed() {
+            ndassert::check! { @eq (
+                lhs in ndassert::range!(i64, 56, 0).chain([-1, 0, 1]),
+                rhs in ndassert::range!(i64, 56, 1).chain([-1, 0, 1]),
+                lhs_long as S64::from(lhs),
+                rhs_long as S64::from(rhs),
+            ) [
+                (lhs_long.eq (&rhs_long), lhs.eq (&rhs)),
+                (lhs_long.cmp(&rhs_long), lhs.cmp(&rhs)),
+            ] }
+        }
+
+        #[test]
+        fn unsigned() {
+            ndassert::check! { @eq (
+                lhs in ndassert::range!(u64, 56, 0).chain([0, 1]),
+                rhs in ndassert::range!(u64, 56, 1).chain([0, 1]),
+                lhs_long as U64::from(lhs),
+                rhs_long as U64::from(rhs),
+            ) [
+                (lhs_long.eq (&rhs_long), lhs.eq (&rhs)),
+                (lhs_long.cmp(&rhs_long), lhs.cmp(&rhs)),
+            ] }
+        }
+
+        #[test]
+        fn signed_ct() {
+            #![allow(clippy::absurd_extreme_comparisons)]
+            #![allow(unused_comparisons)]
+
+            ndassert::check! { @eq (
+                lhs in ndassert::range!(i64, 56, 0).chain([-1, 0, 1]),
+                rhs in ndassert::range!(i64, 56, 1).chain([-1, 0, 1]),
+                lhs_long as S64::from(lhs),
+                rhs_long as S64::from(rhs),
+            ) [
+                (lhs_long.eq_ct(&rhs_long),  MaskCt::MAX * (lhs == rhs) as MaskCt),
+                (lhs_long.cmp_ct(&rhs_long), lhs.cmp(&rhs) as RelCt),
+                (lhs_long.sign_ct(),         lhs.cmp(&0)   as RelCt),
+
+                (lhs_long.is_zero_ct(),      MaskCt::MAX * (lhs == 0)   as MaskCt),
+                (lhs_long.is_one_ct(),       MaskCt::MAX * (lhs == 1)   as MaskCt),
+                (lhs_long.is_pos_ct(),       MaskCt::MAX * (lhs >  0)   as MaskCt),
+                (lhs_long.is_neg_ct(),       MaskCt::MAX * (lhs <  0)   as MaskCt),
+                (lhs_long.lt_ct(&rhs_long),  MaskCt::MAX * (lhs <  rhs) as MaskCt),
+                (lhs_long.gt_ct(&rhs_long),  MaskCt::MAX * (lhs >  rhs) as MaskCt),
+                (lhs_long.le_ct(&rhs_long),  MaskCt::MAX * (lhs <= rhs) as MaskCt),
+                (lhs_long.ge_ct(&rhs_long),  MaskCt::MAX * (lhs >= rhs) as MaskCt),
+                (lhs_long.min_ct(&rhs_long), S64::from(lhs.min(rhs))),
+                (lhs_long.max_ct(&rhs_long), S64::from(lhs.max(rhs))),
+            ] }
+        }
+
+        #[test]
+        fn unsigned_ct() {
+            #![allow(clippy::absurd_extreme_comparisons)]
+            #![allow(unused_comparisons)]
+
+            ndassert::check! { @eq (
+                lhs in ndassert::range!(u64, 56, 0).chain([0, 1]),
+                rhs in ndassert::range!(u64, 56, 1).chain([0, 1]),
+                lhs_long as U64::from(lhs),
+                rhs_long as U64::from(rhs),
+            ) [
+                (lhs_long.eq_ct(&rhs_long),  MaskCt::MAX * (lhs == rhs) as MaskCt),
+                (lhs_long.cmp_ct(&rhs_long), lhs.cmp(&rhs) as RelCt),
+                (lhs_long.sign_ct(),         lhs.cmp(&0)   as RelCt),
+
+                (lhs_long.is_zero_ct(),      MaskCt::MAX * (lhs == 0)   as MaskCt),
+                (lhs_long.is_one_ct(),       MaskCt::MAX * (lhs == 1)   as MaskCt),
+                (lhs_long.is_pos_ct(),       MaskCt::MAX * (lhs >  0)   as MaskCt),
+                (lhs_long.is_neg_ct(),       MaskCt::MAX * (lhs <  0)   as MaskCt),
+                (lhs_long.lt_ct(&rhs_long),  MaskCt::MAX * (lhs <  rhs) as MaskCt),
+                (lhs_long.gt_ct(&rhs_long),  MaskCt::MAX * (lhs >  rhs) as MaskCt),
+                (lhs_long.le_ct(&rhs_long),  MaskCt::MAX * (lhs <= rhs) as MaskCt),
+                (lhs_long.ge_ct(&rhs_long),  MaskCt::MAX * (lhs >= rhs) as MaskCt),
+                (lhs_long.min_ct(&rhs_long), U64::from(lhs.min(rhs))),
+                (lhs_long.max_ct(&rhs_long), U64::from(lhs.max(rhs))),
+            ] }
+        }
+    }
+
     mod ops {
         use std::{fmt::Debug, ops::*, panic::RefUnwindSafe};
 
@@ -7735,79 +7824,6 @@ mod tests {
                 ndassert::catch!(-long, func(-alt)),
                 ndassert::catch!(ValueLong::nd_posx(&long), func(ValueAlt::nd_posx(&alt))),
                 ndassert::catch!(ValueLong::nd_negx(&long), func(ValueAlt::nd_negx(&alt))),
-            ] }
-        }
-
-        #[test]
-        fn cmp() {
-            ndassert::check! { @eq (
-                lhs in ndassert::range!(i64, 56, 0),
-                rhs in ndassert::range!(i64, 56, 1),
-                lhs_long as S64::from(lhs),
-                rhs_long as S64::from(rhs),
-            ) [
-                (lhs_long.eq (&rhs_long), lhs.eq (&rhs)),
-                (lhs_long.cmp(&rhs_long), lhs.cmp(&rhs)),
-            ] }
-
-            ndassert::check! { @eq (
-                lhs in ndassert::range!(u64, 56, 0),
-                rhs in ndassert::range!(u64, 56, 1),
-                lhs_long as U64::from(lhs),
-                rhs_long as U64::from(rhs),
-            ) [
-                (lhs_long.eq (&rhs_long), lhs.eq (&rhs)),
-                (lhs_long.cmp(&rhs_long), lhs.cmp(&rhs)),
-            ] }
-        }
-
-        #[test]
-        fn cmp_ct() {
-            #![allow(clippy::absurd_extreme_comparisons)]
-            #![allow(unused_comparisons)]
-
-            ndassert::check! { @eq (
-                lhs in ndassert::range!(i64, 56, 0),
-                rhs in ndassert::range!(i64, 56, 1),
-                lhs_long as S64::from(lhs),
-                rhs_long as S64::from(rhs),
-            ) [
-                (lhs_long.eq_ct(&rhs_long),  MaskCt::MAX * (lhs == rhs) as MaskCt),
-                (lhs_long.cmp_ct(&rhs_long), lhs.cmp(&rhs) as RelCt),
-                (lhs_long.sign_ct(),         lhs.cmp(&0)   as RelCt),
-
-                (lhs_long.is_zero_ct(),      MaskCt::MAX * (lhs == 0)   as MaskCt),
-                (lhs_long.is_one_ct(),       MaskCt::MAX * (lhs == 1)   as MaskCt),
-                (lhs_long.is_pos_ct(),       MaskCt::MAX * (lhs >  0)   as MaskCt),
-                (lhs_long.is_neg_ct(),       MaskCt::MAX * (lhs <  0)   as MaskCt),
-                (lhs_long.lt_ct(&rhs_long),  MaskCt::MAX * (lhs <  rhs) as MaskCt),
-                (lhs_long.gt_ct(&rhs_long),  MaskCt::MAX * (lhs >  rhs) as MaskCt),
-                (lhs_long.le_ct(&rhs_long),  MaskCt::MAX * (lhs <= rhs) as MaskCt),
-                (lhs_long.ge_ct(&rhs_long),  MaskCt::MAX * (lhs >= rhs) as MaskCt),
-                (lhs_long.min_ct(&rhs_long), S64::from(lhs.min(rhs))),
-                (lhs_long.max_ct(&rhs_long), S64::from(lhs.max(rhs))),
-            ] }
-
-            ndassert::check! { @eq (
-                lhs in ndassert::range!(u64, 56, 0),
-                rhs in ndassert::range!(u64, 56, 1),
-                lhs_long as U64::from(lhs),
-                rhs_long as U64::from(rhs),
-            ) [
-                (lhs_long.eq_ct(&rhs_long),  MaskCt::MAX * (lhs == rhs) as MaskCt),
-                (lhs_long.cmp_ct(&rhs_long), lhs.cmp(&rhs) as RelCt),
-                (lhs_long.sign_ct(),         lhs.cmp(&0)   as RelCt),
-
-                (lhs_long.is_zero_ct(),      MaskCt::MAX * (lhs == 0)   as MaskCt),
-                (lhs_long.is_one_ct(),       MaskCt::MAX * (lhs == 1)   as MaskCt),
-                (lhs_long.is_pos_ct(),       MaskCt::MAX * (lhs >  0)   as MaskCt),
-                (lhs_long.is_neg_ct(),       MaskCt::MAX * (lhs <  0)   as MaskCt),
-                (lhs_long.lt_ct(&rhs_long),  MaskCt::MAX * (lhs <  rhs) as MaskCt),
-                (lhs_long.gt_ct(&rhs_long),  MaskCt::MAX * (lhs >  rhs) as MaskCt),
-                (lhs_long.le_ct(&rhs_long),  MaskCt::MAX * (lhs <= rhs) as MaskCt),
-                (lhs_long.ge_ct(&rhs_long),  MaskCt::MAX * (lhs >= rhs) as MaskCt),
-                (lhs_long.min_ct(&rhs_long), U64::from(lhs.min(rhs))),
-                (lhs_long.max_ct(&rhs_long), U64::from(lhs.max(rhs))),
             ] }
         }
 
