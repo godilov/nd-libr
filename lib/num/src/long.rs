@@ -8,9 +8,6 @@ use std::{
     str::FromStr,
 };
 
-use thiserror::Error;
-use zerocopy::{IntoBytes, transmute_mut};
-
 use ndarch::{
     Rand,
     codec::{self, Codec, Decode, Encode},
@@ -21,6 +18,8 @@ use ndext::{
     iter::IteratorExt,
     ops::*,
 };
+use thiserror::Error;
+use zerocopy::{IntoBytes, transmute_mut};
 
 use crate::{
     CmpCt, Dir, EqCt, GeCt, GtCt, IsNegCt, IsOneCt, IsPosCt, IsZeroCt, LeCt, LtCt, MaskCt, Max, MaxCt, Min, MinCt,
@@ -7129,18 +7128,16 @@ fn from_iter<const L: usize, W: Word, Iter: Iterator<Item = W>>(iter: Iter) -> [
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
     use std::{fmt::Debug, iter::repeat_n, ops::*, panic::RefUnwindSafe};
-
-    use rand::{RngExt, SeedableRng, rngs::StdRng};
 
     use ndarch::word::Single;
     use ndext::{
         convert::{NdFrom, NdTryFrom},
         iter::IteratorExt,
     };
+    use rand::{RngExt, SeedableRng, rngs::StdRng};
 
+    use super::*;
     use crate::{
         Dir,
         long::{

@@ -752,105 +752,105 @@ trait OpsKindAuto {
 }
 
 impl OpsKind for OpsStdKindAssign {
-    type Signature = OpsStdSignatureAssign;
     type Definition = OpsDefinition<OpsStdAssign>;
+    type Signature = OpsStdSignatureAssign;
 }
 
 impl OpsKind for OpsStdKindBinary {
-    type Signature = OpsStdSignatureBinary;
     type Definition = OpsDefinition<OpsStdBinary>;
+    type Signature = OpsStdSignatureBinary;
 }
 
 impl OpsKind for OpsStdKindUnary {
-    type Signature = OpsStdSignatureUnary;
     type Definition = OpsDefinition<OpsStdUnary>;
+    type Signature = OpsStdSignatureUnary;
 }
 
 impl OpsKind for OpsNdKindAssign {
-    type Signature = OpsNdSignatureAssign;
     type Definition = OpsDefinition<OpsNdAssign>;
+    type Signature = OpsNdSignatureAssign;
 }
 
 impl OpsKind for OpsNdKindBinary {
-    type Signature = OpsNdSignatureBinary;
     type Definition = OpsDefinition<OpsNdBinary>;
+    type Signature = OpsNdSignatureBinary;
 }
 
 impl OpsKind for OpsNdKindUnary {
-    type Signature = OpsNdSignatureUnary;
     type Definition = OpsDefinition<OpsNdUnary>;
+    type Signature = OpsNdSignatureUnary;
 }
 
 impl OpsKindFwd for OpsStdKindAssign {
-    type Signature = OpsStdSignatureAssign;
-    type Expression = OpsExpressionAssignFwd;
     type Definition = OpsDefinitionFwd<OpsStdAssignFwd>;
+    type Expression = OpsExpressionAssignFwd;
+    type Signature = OpsStdSignatureAssign;
 }
 
 impl OpsKindFwd for OpsStdKindBinary {
-    type Signature = OpsStdSignatureBinary;
-    type Expression = OpsExpressionBinaryFwd;
     type Definition = OpsDefinitionFwd<OpsStdBinaryFwd>;
+    type Expression = OpsExpressionBinaryFwd;
+    type Signature = OpsStdSignatureBinary;
 }
 
 impl OpsKindFwd for OpsStdKindUnary {
-    type Signature = OpsStdSignatureUnary;
-    type Expression = OpsExpressionUnaryFwd;
     type Definition = OpsDefinitionFwd<OpsStdUnaryFwd>;
+    type Expression = OpsExpressionUnaryFwd;
+    type Signature = OpsStdSignatureUnary;
 }
 
 impl OpsKindFwd for OpsNdKindAssign {
-    type Signature = OpsNdSignatureAssign;
-    type Expression = OpsExpressionAssignFwd;
     type Definition = OpsDefinitionFwd<OpsNdAssignFwd>;
+    type Expression = OpsExpressionAssignFwd;
+    type Signature = OpsNdSignatureAssign;
 }
 
 impl OpsKindFwd for OpsNdKindBinary {
-    type Signature = OpsNdSignatureBinary;
-    type Expression = OpsExpressionBinaryFwd;
     type Definition = OpsDefinitionFwd<OpsNdBinaryFwd>;
+    type Expression = OpsExpressionBinaryFwd;
+    type Signature = OpsNdSignatureBinary;
 }
 
 impl OpsKindFwd for OpsNdKindUnary {
-    type Signature = OpsNdSignatureUnary;
-    type Expression = OpsExpressionUnaryFwd;
     type Definition = OpsDefinitionFwd<OpsNdUnaryFwd>;
+    type Expression = OpsExpressionUnaryFwd;
+    type Signature = OpsNdSignatureUnary;
 }
 
 impl OpsKindAuto for OpsStdKindAssign {
+    type Expression = OpsExpressionAssignAuto;
     type Mode = OpsAssignModeAuto;
     type Signature = OpsStdSignatureAssign;
-    type Expression = OpsExpressionAssignAuto;
 }
 
 impl OpsKindAuto for OpsStdKindBinary {
+    type Expression = OpsExpressionBinaryAuto;
     type Mode = OpsBinaryModeAuto;
     type Signature = OpsStdSignatureBinary;
-    type Expression = OpsExpressionBinaryAuto;
 }
 
 impl OpsKindAuto for OpsStdKindUnary {
+    type Expression = OpsExpressionUnaryAuto;
     type Mode = OpsUnaryModeAuto;
     type Signature = OpsStdSignatureUnary;
-    type Expression = OpsExpressionUnaryAuto;
 }
 
 impl OpsKindAuto for OpsNdKindAssign {
+    type Expression = OpsExpressionAssignAuto;
     type Mode = OpsAssignModeAuto;
     type Signature = OpsNdSignatureAssign;
-    type Expression = OpsExpressionAssignAuto;
 }
 
 impl OpsKindAuto for OpsNdKindBinary {
+    type Expression = OpsExpressionBinaryAuto;
     type Mode = OpsBinaryModeAuto;
     type Signature = OpsNdSignatureBinary;
-    type Expression = OpsExpressionBinaryAuto;
 }
 
 impl OpsKindAuto for OpsNdKindUnary {
+    type Expression = OpsExpressionUnaryAuto;
     type Mode = OpsUnaryModeAuto;
     type Signature = OpsNdSignatureUnary;
-    type Expression = OpsExpressionUnaryAuto;
 }
 
 impl Parse for OpsNoop {

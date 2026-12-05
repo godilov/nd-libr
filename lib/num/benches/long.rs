@@ -539,9 +539,8 @@ mod ops {
     use ndarch::Aligned;
     use ndext::ops::{Mut, Ref, Relaxed};
 
-    use crate::{BITS, PRIMES, SxWord, UxWord};
-
     use super::{Sx64, Ux64};
+    use crate::{BITS, PRIMES, SxWord, UxWord};
 
     pub(super) fn long(group: &mut BenchmarkGroup<'_, WallTime>) {
         let s4096 = Aligned([
@@ -675,9 +674,8 @@ mod uops {
         long::uops::{self, Expr, ExprMut},
     };
 
-    use crate::{BITS, PRIMES, SxWord, UxWord};
-
     use super::{Sx64, Ux64};
+    use crate::{BITS, PRIMES, SxWord, UxWord};
 
     pub(super) fn long(group: &mut BenchmarkGroup<'_, WallTime>) {
         let args = Aligned([composite!(Ux64, u64, 0, 2), composite!(Ux64, u64, 1, 2)]);
