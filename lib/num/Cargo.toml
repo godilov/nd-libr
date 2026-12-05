@@ -15,7 +15,7 @@ default = []
 all     = ["std", "dyn", "rand", "rayon"]
 std     = []
 dyn     = ["std"]
-rand    = ["dep:rand"]
+rand    = ["dep:rand", "ndarch/rand"]
 rayon   = ["dep:rayon"]
 asm     = []
 
