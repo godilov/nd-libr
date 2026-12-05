@@ -8,6 +8,9 @@ use std::{
     str::FromStr,
 };
 
+use thiserror::Error;
+use zerocopy::{IntoBytes, transmute_mut};
+
 use ndarch::{
     Rand,
     codec::{self, Codec, Decode, Encode},
@@ -18,8 +21,6 @@ use ndext::{
     iter::IteratorExt,
     ops::*,
 };
-use thiserror::Error;
-use zerocopy::{IntoBytes, transmute_mut};
 
 use crate::{
     CmpCt, Dir, EqCt, GeCt, GtCt, IsNegCt, IsOneCt, IsPosCt, IsZeroCt, LeCt, LtCt, MaskCt, Max, MaxCt, Min, MinCt,
@@ -7130,10 +7131,15 @@ fn from_iter<const L: usize, W: Word, Iter: Iterator<Item = W>>(iter: Iter) -> [
 mod tests {
     use super::*;
 
-    use std::{fmt::Debug, ops::*, panic::RefUnwindSafe};
+    use std::{fmt::Debug, iter::repeat_n, ops::*, panic::RefUnwindSafe};
+
+    use rand::{RngExt, SeedableRng, rngs::StdRng};
 
     use ndarch::word::Single;
-    use ndext::convert::{NdFrom, NdTryFrom};
+    use ndext::{
+        convert::{NdFrom, NdTryFrom},
+        iter::IteratorExt,
+    };
 
     use crate::{
         Dir,
@@ -7143,6 +7149,64 @@ mod tests {
             uops::{Expr, ExprMut},
         },
     };
+
+    macro_rules! init_digits_impl {
+        ($long:ty, $primitive:ty, $rng:expr, $radix:expr) => {{
+            const BYTES: usize = <$primitive>::BITS as usize / 8;
+
+            let rng = $rng;
+            let radix = $radix;
+
+            let digits = (0..BYTES).map(|_| rng.random_range(..radix)).collect_with([0; BYTES]);
+            let iter = digits.iter().copied();
+
+            let bytes = digits
+                .iter()
+                .rev()
+                .fold(0, |acc, &x| acc * radix as u64 + x as u64)
+                .to_le_bytes();
+
+            let lhs = <$long>::nd_try_from(iter, RadixImpl { radix });
+            let rhs = <$long>::nd_from(&bytes, ());
+
+            (lhs, Ok(rhs))
+        }};
+    }
+
+    macro_rules! fmt_radix_impl {
+        ($long:ty, $primitive:ty, $rng:expr, $radix:expr) => {{
+            const BYTES: usize = <$primitive>::BITS as usize / 8;
+
+            let rng = $rng;
+            let radix = $radix;
+
+            let digits = (0..BYTES).map(|_| rng.random_range(..radix)).collect_with([0; BYTES]);
+            let iter = digits.iter().copied();
+
+            let res = <$long>::nd_try_from(iter, RadixImpl { radix })
+                .map(|long| long.into_digits(RadixImpl { radix }).collect_with([0; BYTES]));
+
+            (res, Ok(digits))
+        }};
+    }
+
+    macro_rules! fmt_exp_impl {
+        ($long:ty, $primitive:ty, $rng:expr, $exp:expr) => {{
+            const BYTES: usize = <$primitive>::BITS as usize / 8;
+
+            let rng = $rng;
+            let exp = $exp;
+
+            let radix = 1u8 << exp;
+            let digits = (0..BYTES).map(|_| rng.random_range(..radix)).collect_with([0; BYTES]);
+            let iter = digits.iter().copied();
+
+            let res = <$long>::nd_try_from(iter, ExpImpl { exp })
+                .map(|long| long.to_digits(ExpImpl { exp }).collect_with([0; BYTES]));
+
+            (res, Ok(digits))
+        }};
+    }
 
     fn ops_impl<
         Lhs: Zero + Num + Debug + RefUnwindSafe,
@@ -7628,6 +7692,24 @@ mod tests {
     }
 
     #[test]
+    fn init_digits_signed() {
+        let mut rng = ndassert::rand!(StdRng, 60);
+
+        ndassert::check! { @eq (radix in (2..=u8::MAX).flat_map(|radix| repeat_n(radix, 1 << 8))) [
+            init_digits_impl!(S64, i64, &mut rng, radix),
+        ] }
+    }
+
+    #[test]
+    fn init_digits_unsigned() {
+        let mut rng = ndassert::rand!(StdRng, 60);
+
+        ndassert::check! { @eq (radix in (2..=u8::MAX).flat_map(|radix| repeat_n(radix, 1 << 8))) [
+            init_digits_impl!(U64, u64, &mut rng, radix),
+        ] }
+    }
+
+    #[test]
     fn fmt_signed() {
         ndassert::check! { @eq (
             val in ndassert::range!(i64, 48),
@@ -7677,108 +7759,40 @@ mod tests {
         ] }
     }
 
-    mod radix {
-        use std::iter::repeat_n;
+    #[test]
+    fn fmt_radix_signed() {
+        let mut rng = ndassert::rand!(StdRng, 60);
 
-        use rand::{RngExt, SeedableRng, rngs::StdRng};
+        ndassert::check! { @eq (radix in (2..=u8::MAX).flat_map(|radix| repeat_n(radix, 1 << 8))) [
+            fmt_radix_impl!(S64, i64, &mut rng, radix),
+        ] }
+    }
 
-        use ndext::{
-            convert::{NdFrom, NdTryFrom},
-            iter::IteratorExt,
-        };
+    #[test]
+    fn fmt_radix_unsigned() {
+        let mut rng = ndassert::rand!(StdRng, 60);
 
-        use crate::long::{
-            alias::{S64, U64},
-            radix::*,
-        };
+        ndassert::check! { @eq (radix in (2..=u8::MAX).flat_map(|radix| repeat_n(radix, 1 << 8))) [
+            fmt_radix_impl!(U64, u64, &mut rng, radix),
+        ] }
+    }
 
-        #[test]
-        fn radix_from() {
-            macro_rules! generate {
-                ($long:ty, $primitive:ty, $rng:expr, $radix:expr) => {{
-                    const BYTES: usize = <$primitive>::BITS as usize / 8;
+    #[test]
+    fn fmt_exp_signed() {
+        let mut rng = ndassert::rand!(StdRng, 60);
 
-                    let rng = $rng;
-                    let radix = $radix;
+        ndassert::check! { @eq (exp in (1..u8::BITS as u8).flat_map(|radix| repeat_n(radix, 1 << 16))) [
+            fmt_exp_impl!(S64, i64, &mut rng, exp),
+        ] }
+    }
 
-                    let digits = (0..BYTES).map(|_| rng.random_range(..radix)).collect_with([0; BYTES]);
-                    let iter = digits.iter().copied();
+    #[test]
+    fn fmt_exp_unsigned() {
+        let mut rng = ndassert::rand!(StdRng, 60);
 
-                    let bytes = digits
-                        .iter()
-                        .rev()
-                        .fold(0, |acc, &x| acc * radix as u64 + x as u64)
-                        .to_le_bytes();
-
-                    let lhs = <$long>::nd_try_from(iter, RadixImpl { radix });
-                    let rhs = <$long>::nd_from(&bytes, ());
-
-                    (lhs, Ok(rhs))
-                }};
-            }
-
-            let mut rng = ndassert::rand!(StdRng, 60);
-
-            ndassert::check! { @eq (radix in (2..=u8::MAX).flat_map(|radix| repeat_n(radix, 1 << 8))) [
-                generate!(S64, i64, &mut rng, radix),
-                generate!(U64, u64, &mut rng, radix),
-            ] }
-        }
-
-        #[test]
-        fn radix_into() {
-            macro_rules! generate {
-                ($long:ty, $primitive:ty, $rng:expr, $radix:expr) => {{
-                    const BYTES: usize = <$primitive>::BITS as usize / 8;
-
-                    let rng = $rng;
-                    let radix = $radix;
-
-                    let digits = (0..BYTES).map(|_| rng.random_range(..radix)).collect_with([0; BYTES]);
-                    let iter = digits.iter().copied();
-
-                    let res = <$long>::nd_try_from(iter, RadixImpl { radix })
-                        .map(|long| long.into_digits(RadixImpl { radix }).collect_with([0; BYTES]));
-
-                    (res, Ok(digits))
-                }};
-            }
-
-            let mut rng = ndassert::rand!(StdRng, 60);
-
-            ndassert::check! { @eq (radix in (2..=u8::MAX).flat_map(|radix| repeat_n(radix, 1 << 8))) [
-                generate!(S64, i64, &mut rng, radix),
-                generate!(U64, u64, &mut rng, radix),
-            ] }
-        }
-
-        #[test]
-        fn radix_to() {
-            macro_rules! generate {
-                ($long:ty, $primitive:ty, $rng:expr, $exp:expr) => {{
-                    const BYTES: usize = <$primitive>::BITS as usize / 8;
-
-                    let rng = $rng;
-                    let exp = $exp;
-
-                    let radix = 1u8 << exp;
-                    let digits = (0..BYTES).map(|_| rng.random_range(..radix)).collect_with([0; BYTES]);
-                    let iter = digits.iter().copied();
-
-                    let res = <$long>::nd_try_from(iter, ExpImpl { exp })
-                        .map(|long| long.to_digits(ExpImpl { exp }).collect_with([0; BYTES]));
-
-                    (res, Ok(digits))
-                }};
-            }
-
-            let mut rng = ndassert::rand!(StdRng, 60);
-
-            ndassert::check! { @eq (exp in (1..u8::BITS as u8).flat_map(|radix| repeat_n(radix, 1 << 16))) [
-                generate!(S64, i64, &mut rng, exp),
-                generate!(U64, u64, &mut rng, exp),
-            ] }
-        }
+        ndassert::check! { @eq (exp in (1..u8::BITS as u8).flat_map(|radix| repeat_n(radix, 1 << 16))) [
+            fmt_exp_impl!(U64, u64, &mut rng, exp),
+        ] }
     }
 
     #[test]
