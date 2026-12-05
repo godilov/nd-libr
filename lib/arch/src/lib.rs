@@ -1754,7 +1754,7 @@ mod tests {
 
     #[test]
     #[allow(clippy::unnecessary_cast)]
-    fn fmt() {
+    fn fmt_signed() {
         ndassert::check! { @eq (val in ndassert::range!(i64, 52)) [
             (format!("{:}",   Aligned(val)), format!("{:}",   val)),
             (format!("{:b}",  Aligned(val)), format!("{:b}",  val)),
@@ -1767,7 +1767,11 @@ mod tests {
             (format!("{:#x}", Aligned(val)), format!("{:#x}", val)),
             (format!("{:#X}", Aligned(val)), format!("{:#X}", val)),
         ] }
+    }
 
+    #[test]
+    #[allow(clippy::unnecessary_cast)]
+    fn fmt_unsigned() {
         ndassert::check! { @eq (val in ndassert::range!(u64, 52)) [
             (format!("{:}",   Aligned(val)), format!("{:}",   val)),
             (format!("{:b}",  Aligned(val)), format!("{:b}",  val)),
@@ -1782,151 +1786,149 @@ mod tests {
         ] }
     }
 
-    mod ops {
-        use crate::Aligned;
-
-        #[test]
-        fn cmp() {
-            ndassert::check! { @eq (
-                lhs in ndassert::range!(i64, 56),
-                rhs in ndassert::range!(i64, 56),
-            ) [
-                (Aligned(lhs).eq (&Aligned(rhs)), lhs.eq (&rhs)),
-                (Aligned(lhs).cmp(&Aligned(rhs)), lhs.cmp(&rhs)),
-            ] }
-
-            ndassert::check! { @eq (
-                lhs in ndassert::range!(u64, 56),
-                rhs in ndassert::range!(u64, 56),
-            ) [
-                (Aligned(lhs).eq (&Aligned(rhs)), lhs.eq (&rhs)),
-                (Aligned(lhs).cmp(&Aligned(rhs)), lhs.cmp(&rhs)),
-            ] }
-        }
-
-        #[test]
-        fn signed() {
-            ndassert::check! { @eq (
-                lhs in ndassert::range!(i64, 60, 0),
-                rhs in ndassert::range!(i64, 60, 1),
-            ) [
-                ndassert::catch!(Aligned(lhs) + Aligned(rhs), Aligned(lhs + rhs)),
-                ndassert::catch!(Aligned(lhs) - Aligned(rhs), Aligned(lhs - rhs)),
-                ndassert::catch!(Aligned(lhs) * Aligned(rhs), Aligned(lhs * rhs)),
-                ndassert::catch!(Aligned(lhs) / Aligned(rhs), Aligned(lhs / rhs)),
-                ndassert::catch!(Aligned(lhs) % Aligned(rhs), Aligned(lhs % rhs)),
-
-                (Aligned(lhs) | Aligned(rhs), Aligned(lhs | rhs)),
-                (Aligned(lhs) & Aligned(rhs), Aligned(lhs & rhs)),
-                (Aligned(lhs) ^ Aligned(rhs), Aligned(lhs ^ rhs)),
-
-                ndassert::catch!({ let mut val = Aligned(lhs); val += Aligned(rhs); val }, Aligned(lhs + rhs)),
-                ndassert::catch!({ let mut val = Aligned(lhs); val -= Aligned(rhs); val }, Aligned(lhs - rhs)),
-                ndassert::catch!({ let mut val = Aligned(lhs); val *= Aligned(rhs); val }, Aligned(lhs * rhs)),
-                ndassert::catch!({ let mut val = Aligned(lhs); val /= Aligned(rhs); val }, Aligned(lhs / rhs)),
-                ndassert::catch!({ let mut val = Aligned(lhs); val %= Aligned(rhs); val }, Aligned(lhs % rhs)),
-
-                ({ let mut val = Aligned(lhs); val |= Aligned(rhs); val }, Aligned(lhs | rhs)),
-                ({ let mut val = Aligned(lhs); val &= Aligned(rhs); val }, Aligned(lhs & rhs)),
-                ({ let mut val = Aligned(lhs); val ^= Aligned(rhs); val }, Aligned(lhs ^ rhs)),
-            ] }
-
-            ndassert::check! { @eq (
-                lhs in ndassert::range!(i64, 60),
-                rhs in 0..96,
-            ) [
-                ndassert::catch!(Aligned(lhs) << rhs, Aligned(lhs << rhs)),
-                ndassert::catch!(Aligned(lhs) >> rhs, Aligned(lhs >> rhs)),
-
-                ndassert::catch!({ let mut val = Aligned(lhs); val <<= rhs; val }, Aligned(lhs << rhs)),
-                ndassert::catch!({ let mut val = Aligned(lhs); val >>= rhs; val }, Aligned(lhs >> rhs)),
-            ] }
-        }
-
-        #[test]
-        fn unsigned() {
-            ndassert::check! { @eq (
-                lhs in ndassert::range!(u64, 60, 0),
-                rhs in ndassert::range!(u64, 60, 1),
-            ) [
-                ndassert::catch!(Aligned(lhs) + Aligned(rhs), Aligned(lhs + rhs)),
-                ndassert::catch!(Aligned(lhs) - Aligned(rhs), Aligned(lhs - rhs)),
-                ndassert::catch!(Aligned(lhs) * Aligned(rhs), Aligned(lhs * rhs)),
-                ndassert::catch!(Aligned(lhs) / Aligned(rhs), Aligned(lhs / rhs)),
-                ndassert::catch!(Aligned(lhs) % Aligned(rhs), Aligned(lhs % rhs)),
-
-                (Aligned(lhs) | Aligned(rhs), Aligned(lhs | rhs)),
-                (Aligned(lhs) & Aligned(rhs), Aligned(lhs & rhs)),
-                (Aligned(lhs) ^ Aligned(rhs), Aligned(lhs ^ rhs)),
-
-                ndassert::catch!({ let mut val = Aligned(lhs); val += Aligned(rhs); val }, Aligned(lhs + rhs)),
-                ndassert::catch!({ let mut val = Aligned(lhs); val -= Aligned(rhs); val }, Aligned(lhs - rhs)),
-                ndassert::catch!({ let mut val = Aligned(lhs); val *= Aligned(rhs); val }, Aligned(lhs * rhs)),
-                ndassert::catch!({ let mut val = Aligned(lhs); val /= Aligned(rhs); val }, Aligned(lhs / rhs)),
-                ndassert::catch!({ let mut val = Aligned(lhs); val %= Aligned(rhs); val }, Aligned(lhs % rhs)),
-
-                ({ let mut val = Aligned(lhs); val |= Aligned(rhs); val }, Aligned(lhs | rhs)),
-                ({ let mut val = Aligned(lhs); val &= Aligned(rhs); val }, Aligned(lhs & rhs)),
-                ({ let mut val = Aligned(lhs); val ^= Aligned(rhs); val }, Aligned(lhs ^ rhs)),
-            ] }
-
-            ndassert::check! { @eq (
-                lhs in ndassert::range!(u64, 60),
-                rhs in 0..96,
-            ) [
-                ndassert::catch!(Aligned(lhs) << rhs, Aligned(lhs << rhs)),
-                ndassert::catch!(Aligned(lhs) >> rhs, Aligned(lhs >> rhs)),
-
-                ndassert::catch!({ let mut val = Aligned(lhs); val <<= rhs; val }, Aligned(lhs << rhs)),
-                ndassert::catch!({ let mut val = Aligned(lhs); val >>= rhs; val }, Aligned(lhs >> rhs)),
-            ] }
-        }
+    #[test]
+    fn cmp_signed() {
+        ndassert::check! { @eq (
+            lhs in ndassert::range!(i64, 56),
+            rhs in ndassert::range!(i64, 56),
+        ) [
+            (Aligned(lhs).eq (&Aligned(rhs)), lhs.eq (&rhs)),
+            (Aligned(lhs).cmp(&Aligned(rhs)), lhs.cmp(&rhs)),
+        ] }
     }
 
-    mod codec {
-        use crate::{
-            Aligned,
-            codec::{Bin, Decode, Encode, Hex, Oct, X64},
-        };
+    #[test]
+    fn cmp_unsigned() {
+        ndassert::check! { @eq (
+            lhs in ndassert::range!(u64, 56),
+            rhs in ndassert::range!(u64, 56),
+        ) [
+            (Aligned(lhs).eq (&Aligned(rhs)), lhs.eq (&rhs)),
+            (Aligned(lhs).cmp(&Aligned(rhs)), lhs.cmp(&rhs)),
+        ] }
+    }
 
-        #[test]
-        fn encode() {
-            ndassert::check! { (
-                val in ndassert::range!(u64, 48, 0),
-            ) [
-                ndassert::iter!(val.encoded::<Bin>(), format!("{:b}", val).bytes().rev()),
-                ndassert::iter!(val.encoded::<Oct>(), format!("{:o}", val).bytes().rev()),
-                ndassert::iter!(val.encoded::<Hex>(), format!("{:X}", val).bytes().rev()),
-            ] }
+    #[test]
+    fn ops_signed() {
+        ndassert::check! { @eq (
+            lhs in ndassert::range!(i64, 60, 0),
+            rhs in ndassert::range!(i64, 60, 1),
+        ) [
+            ndassert::catch!(Aligned(lhs) + Aligned(rhs), Aligned(lhs + rhs)),
+            ndassert::catch!(Aligned(lhs) - Aligned(rhs), Aligned(lhs - rhs)),
+            ndassert::catch!(Aligned(lhs) * Aligned(rhs), Aligned(lhs * rhs)),
+            ndassert::catch!(Aligned(lhs) / Aligned(rhs), Aligned(lhs / rhs)),
+            ndassert::catch!(Aligned(lhs) % Aligned(rhs), Aligned(lhs % rhs)),
 
-            ndassert::check! { (
-                val in ndassert::range!(u64, 48, 0),
-            ) [
-                ndassert::iter!(Aligned(val).encoded::<Bin>(), format!("{:b}", val).bytes().rev()),
-                ndassert::iter!(Aligned(val).encoded::<Oct>(), format!("{:o}", val).bytes().rev()),
-                ndassert::iter!(Aligned(val).encoded::<Hex>(), format!("{:X}", val).bytes().rev()),
-            ] }
-        }
+            (Aligned(lhs) | Aligned(rhs), Aligned(lhs | rhs)),
+            (Aligned(lhs) & Aligned(rhs), Aligned(lhs & rhs)),
+            (Aligned(lhs) ^ Aligned(rhs), Aligned(lhs ^ rhs)),
 
-        #[test]
-        fn decode() {
-            ndassert::check! { @eq (
-                val in ndassert::range!(u64, 48, 0),
-            ) [
-                (0u64.decoded::<Bin>(val.encoded::<Bin>()), val),
-                (0u64.decoded::<Oct>(val.encoded::<Oct>()), val),
-                (0u64.decoded::<Hex>(val.encoded::<Hex>()), val),
-                (0u64.decoded::<X64>(val.encoded::<X64>()), val),
-            ] }
+            ndassert::catch!({ let mut val = Aligned(lhs); val += Aligned(rhs); val }, Aligned(lhs + rhs)),
+            ndassert::catch!({ let mut val = Aligned(lhs); val -= Aligned(rhs); val }, Aligned(lhs - rhs)),
+            ndassert::catch!({ let mut val = Aligned(lhs); val *= Aligned(rhs); val }, Aligned(lhs * rhs)),
+            ndassert::catch!({ let mut val = Aligned(lhs); val /= Aligned(rhs); val }, Aligned(lhs / rhs)),
+            ndassert::catch!({ let mut val = Aligned(lhs); val %= Aligned(rhs); val }, Aligned(lhs % rhs)),
 
-            ndassert::check! { @eq (
-                val in ndassert::range!(u64, 48, 0),
-            ) [
-                (Aligned(0u64).decoded::<Bin>(Aligned(val).encoded::<Bin>()), Aligned(val)),
-                (Aligned(0u64).decoded::<Oct>(Aligned(val).encoded::<Oct>()), Aligned(val)),
-                (Aligned(0u64).decoded::<Hex>(Aligned(val).encoded::<Hex>()), Aligned(val)),
-                (Aligned(0u64).decoded::<X64>(Aligned(val).encoded::<X64>()), Aligned(val)),
-            ] }
-        }
+            ({ let mut val = Aligned(lhs); val |= Aligned(rhs); val }, Aligned(lhs | rhs)),
+            ({ let mut val = Aligned(lhs); val &= Aligned(rhs); val }, Aligned(lhs & rhs)),
+            ({ let mut val = Aligned(lhs); val ^= Aligned(rhs); val }, Aligned(lhs ^ rhs)),
+        ] }
+    }
+
+    #[test]
+    fn ops_unsigned() {
+        ndassert::check! { @eq (
+            lhs in ndassert::range!(u64, 60, 0),
+            rhs in ndassert::range!(u64, 60, 1),
+        ) [
+            ndassert::catch!(Aligned(lhs) + Aligned(rhs), Aligned(lhs + rhs)),
+            ndassert::catch!(Aligned(lhs) - Aligned(rhs), Aligned(lhs - rhs)),
+            ndassert::catch!(Aligned(lhs) * Aligned(rhs), Aligned(lhs * rhs)),
+            ndassert::catch!(Aligned(lhs) / Aligned(rhs), Aligned(lhs / rhs)),
+            ndassert::catch!(Aligned(lhs) % Aligned(rhs), Aligned(lhs % rhs)),
+
+            (Aligned(lhs) | Aligned(rhs), Aligned(lhs | rhs)),
+            (Aligned(lhs) & Aligned(rhs), Aligned(lhs & rhs)),
+            (Aligned(lhs) ^ Aligned(rhs), Aligned(lhs ^ rhs)),
+
+            ndassert::catch!({ let mut val = Aligned(lhs); val += Aligned(rhs); val }, Aligned(lhs + rhs)),
+            ndassert::catch!({ let mut val = Aligned(lhs); val -= Aligned(rhs); val }, Aligned(lhs - rhs)),
+            ndassert::catch!({ let mut val = Aligned(lhs); val *= Aligned(rhs); val }, Aligned(lhs * rhs)),
+            ndassert::catch!({ let mut val = Aligned(lhs); val /= Aligned(rhs); val }, Aligned(lhs / rhs)),
+            ndassert::catch!({ let mut val = Aligned(lhs); val %= Aligned(rhs); val }, Aligned(lhs % rhs)),
+
+            ({ let mut val = Aligned(lhs); val |= Aligned(rhs); val }, Aligned(lhs | rhs)),
+            ({ let mut val = Aligned(lhs); val &= Aligned(rhs); val }, Aligned(lhs & rhs)),
+            ({ let mut val = Aligned(lhs); val ^= Aligned(rhs); val }, Aligned(lhs ^ rhs)),
+        ] }
+    }
+
+    #[test]
+    fn ops_shift_signed() {
+        ndassert::check! { @eq (
+            lhs in ndassert::range!(i64, 60),
+            rhs in 0..96,
+        ) [
+            ndassert::catch!(Aligned(lhs) << rhs, Aligned(lhs << rhs)),
+            ndassert::catch!(Aligned(lhs) >> rhs, Aligned(lhs >> rhs)),
+
+            ndassert::catch!({ let mut val = Aligned(lhs); val <<= rhs; val }, Aligned(lhs << rhs)),
+            ndassert::catch!({ let mut val = Aligned(lhs); val >>= rhs; val }, Aligned(lhs >> rhs)),
+        ] }
+    }
+
+    #[test]
+    fn ops_shift_unsigned() {
+        ndassert::check! { @eq (
+            lhs in ndassert::range!(u64, 60),
+            rhs in 0..96,
+        ) [
+            ndassert::catch!(Aligned(lhs) << rhs, Aligned(lhs << rhs)),
+            ndassert::catch!(Aligned(lhs) >> rhs, Aligned(lhs >> rhs)),
+
+            ndassert::catch!({ let mut val = Aligned(lhs); val <<= rhs; val }, Aligned(lhs << rhs)),
+            ndassert::catch!({ let mut val = Aligned(lhs); val >>= rhs; val }, Aligned(lhs >> rhs)),
+        ] }
+    }
+
+    #[test]
+    fn encode() {
+        ndassert::check! { (
+            val in ndassert::range!(u64, 48, 0),
+        ) [
+            ndassert::iter!(val.encoded::<Bin>(), format!("{:b}", val).bytes().rev()),
+            ndassert::iter!(val.encoded::<Oct>(), format!("{:o}", val).bytes().rev()),
+            ndassert::iter!(val.encoded::<Hex>(), format!("{:X}", val).bytes().rev()),
+        ] }
+
+        ndassert::check! { (
+            val in ndassert::range!(u64, 48, 0),
+        ) [
+            ndassert::iter!(Aligned(val).encoded::<Bin>(), format!("{:b}", val).bytes().rev()),
+            ndassert::iter!(Aligned(val).encoded::<Oct>(), format!("{:o}", val).bytes().rev()),
+            ndassert::iter!(Aligned(val).encoded::<Hex>(), format!("{:X}", val).bytes().rev()),
+        ] }
+    }
+
+    #[test]
+    fn decode() {
+        ndassert::check! { @eq (
+            val in ndassert::range!(u64, 48, 0),
+        ) [
+            (0u64.decoded::<Bin>(val.encoded::<Bin>()), val),
+            (0u64.decoded::<Oct>(val.encoded::<Oct>()), val),
+            (0u64.decoded::<Hex>(val.encoded::<Hex>()), val),
+            (0u64.decoded::<X64>(val.encoded::<X64>()), val),
+        ] }
+
+        ndassert::check! { @eq (
+            val in ndassert::range!(u64, 48, 0),
+        ) [
+            (Aligned(0u64).decoded::<Bin>(Aligned(val).encoded::<Bin>()), Aligned(val)),
+            (Aligned(0u64).decoded::<Oct>(Aligned(val).encoded::<Oct>()), Aligned(val)),
+            (Aligned(0u64).decoded::<Hex>(Aligned(val).encoded::<Hex>()), Aligned(val)),
+            (Aligned(0u64).decoded::<X64>(Aligned(val).encoded::<X64>()), Aligned(val)),
+        ] }
     }
 }

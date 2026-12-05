@@ -1978,23 +1978,7 @@ mod tests {
             (Strict(lhs) | Strict(rhs), Strict(lhs | rhs)),
             (Strict(lhs) & Strict(rhs), Strict(lhs & rhs)),
             (Strict(lhs) ^ Strict(rhs), Strict(lhs ^ rhs)),
-        ] }
 
-        ndassert::check! { @eq (
-            lhs in ndassert::range!(i64, 52),
-            rhs in 0..96,
-        ) [
-            ndassert::catch!(Strict(lhs) << rhs, Strict(lhs.strict_shl(rhs as u32))),
-            ndassert::catch!(Strict(lhs) >> rhs, Strict(lhs.strict_shr(rhs as u32))),
-        ] }
-    }
-
-    #[test]
-    fn strict_mut() {
-        ndassert::check! { @eq (
-            lhs in ndassert::range!(i64, 56, 0),
-            rhs in ndassert::range!(i64, 56, 1),
-        ) [
             ndassert::catch!({ let mut val = Strict(lhs); val += Strict(rhs); val }, Strict(lhs.strict_add(rhs))),
             ndassert::catch!({ let mut val = Strict(lhs); val -= Strict(rhs); val }, Strict(lhs.strict_sub(rhs))),
             ndassert::catch!({ let mut val = Strict(lhs); val *= Strict(rhs); val }, Strict(lhs.strict_mul(rhs))),
@@ -2005,11 +1989,17 @@ mod tests {
             ({ let mut val = Strict(lhs); val &= Strict(rhs); val }, Strict(lhs & rhs)),
             ({ let mut val = Strict(lhs); val ^= Strict(rhs); val }, Strict(lhs ^ rhs)),
         ] }
+    }
 
+    #[test]
+    fn strict_shift() {
         ndassert::check! { @eq (
             lhs in ndassert::range!(i64, 52),
             rhs in 0..96,
         ) [
+            ndassert::catch!(Strict(lhs) << rhs, Strict(lhs.strict_shl(rhs as u32))),
+            ndassert::catch!(Strict(lhs) >> rhs, Strict(lhs.strict_shr(rhs as u32))),
+
             ndassert::catch!({ let mut val = Strict(lhs); val <<= rhs; val }, Strict(lhs.strict_shl(rhs as u32))),
             ndassert::catch!({ let mut val = Strict(lhs); val >>= rhs; val }, Strict(lhs.strict_shr(rhs as u32))),
         ] }
@@ -2039,40 +2029,32 @@ mod tests {
             (Wrapping(lhs) * Wrapping(rhs), Wrapping(lhs.wrapping_mul(rhs))),
             (Wrapping(lhs) / Wrapping(rhs), Wrapping(lhs.wrapping_div(rhs))),
             (Wrapping(lhs) % Wrapping(rhs), Wrapping(lhs.wrapping_rem(rhs))),
+
             (Wrapping(lhs) | Wrapping(rhs), Wrapping(lhs | rhs)),
             (Wrapping(lhs) & Wrapping(rhs), Wrapping(lhs & rhs)),
             (Wrapping(lhs) ^ Wrapping(rhs), Wrapping(lhs ^ rhs)),
-        ] }
 
+            ({ let mut val = Wrapping(lhs); val += Wrapping(rhs); val }, Wrapping(lhs.wrapping_add(rhs))),
+            ({ let mut val = Wrapping(lhs); val -= Wrapping(rhs); val }, Wrapping(lhs.wrapping_sub(rhs))),
+            ({ let mut val = Wrapping(lhs); val *= Wrapping(rhs); val }, Wrapping(lhs.wrapping_mul(rhs))),
+            ({ let mut val = Wrapping(lhs); val /= Wrapping(rhs); val }, Wrapping(lhs.wrapping_div(rhs))),
+            ({ let mut val = Wrapping(lhs); val %= Wrapping(rhs); val }, Wrapping(lhs.wrapping_rem(rhs))),
+
+            ({ let mut val = Wrapping(lhs); val |= Wrapping(rhs); val }, Wrapping(lhs | rhs)),
+            ({ let mut val = Wrapping(lhs); val &= Wrapping(rhs); val }, Wrapping(lhs & rhs)),
+            ({ let mut val = Wrapping(lhs); val ^= Wrapping(rhs); val }, Wrapping(lhs ^ rhs)),
+        ] }
+    }
+
+    #[test]
+    fn wrapping_shift() {
         ndassert::check! { @eq (
             lhs in ndassert::range!(i64, 52),
             rhs in 0..96,
         ) [
             ndassert::catch!(Wrapping(lhs) << rhs, Wrapping(lhs << rhs)),
             ndassert::catch!(Wrapping(lhs) >> rhs, Wrapping(lhs >> rhs)),
-        ] }
-    }
 
-    #[test]
-    fn wrapping_mut() {
-        ndassert::check! { @eq (
-            lhs in ndassert::range!(i64, 56, 0),
-            rhs in ndassert::range!(i64, 56, 1),
-        ) [
-            ({ let mut val = Wrapping(lhs); val += Wrapping(rhs); val }, Wrapping(lhs.wrapping_add(rhs))),
-            ({ let mut val = Wrapping(lhs); val -= Wrapping(rhs); val }, Wrapping(lhs.wrapping_sub(rhs))),
-            ({ let mut val = Wrapping(lhs); val *= Wrapping(rhs); val }, Wrapping(lhs.wrapping_mul(rhs))),
-            ({ let mut val = Wrapping(lhs); val /= Wrapping(rhs); val }, Wrapping(lhs.wrapping_div(rhs))),
-            ({ let mut val = Wrapping(lhs); val %= Wrapping(rhs); val }, Wrapping(lhs.wrapping_rem(rhs))),
-            ({ let mut val = Wrapping(lhs); val |= Wrapping(rhs); val }, Wrapping(lhs | rhs)),
-            ({ let mut val = Wrapping(lhs); val &= Wrapping(rhs); val }, Wrapping(lhs & rhs)),
-            ({ let mut val = Wrapping(lhs); val ^= Wrapping(rhs); val }, Wrapping(lhs ^ rhs)),
-        ] }
-
-        ndassert::check! { @eq (
-            lhs in ndassert::range!(i64, 52),
-            rhs in 0..96,
-        ) [
             ndassert::catch!({ let mut val = Wrapping(lhs); val <<= rhs; val }, Wrapping(lhs << rhs)),
             ndassert::catch!({ let mut val = Wrapping(lhs); val >>= rhs; val }, Wrapping(lhs >> rhs)),
         ] }
@@ -2102,40 +2084,32 @@ mod tests {
             (Saturating(lhs) * Saturating(rhs), Saturating(lhs.saturating_mul(rhs))),
             (Saturating(lhs) / Saturating(rhs), Saturating(lhs.saturating_div(rhs))),
             (Saturating(lhs) % Saturating(rhs), Saturating(lhs.wrapping_rem(rhs))),
+
             (Saturating(lhs) | Saturating(rhs), Saturating(lhs | rhs)),
             (Saturating(lhs) & Saturating(rhs), Saturating(lhs & rhs)),
             (Saturating(lhs) ^ Saturating(rhs), Saturating(lhs ^ rhs)),
-        ] }
 
+            ({ let mut val = Saturating(lhs); val += Saturating(rhs); val }, Saturating(lhs.saturating_add(rhs))),
+            ({ let mut val = Saturating(lhs); val -= Saturating(rhs); val }, Saturating(lhs.saturating_sub(rhs))),
+            ({ let mut val = Saturating(lhs); val *= Saturating(rhs); val }, Saturating(lhs.saturating_mul(rhs))),
+            ({ let mut val = Saturating(lhs); val /= Saturating(rhs); val }, Saturating(lhs.saturating_div(rhs))),
+            ({ let mut val = Saturating(lhs); val %= Saturating(rhs); val }, Saturating(lhs.wrapping_rem(rhs))),
+
+            ({ let mut val = Saturating(lhs); val |= Saturating(rhs); val }, Saturating(lhs | rhs)),
+            ({ let mut val = Saturating(lhs); val &= Saturating(rhs); val }, Saturating(lhs & rhs)),
+            ({ let mut val = Saturating(lhs); val ^= Saturating(rhs); val }, Saturating(lhs ^ rhs)),
+        ] }
+    }
+
+    #[test]
+    fn saturating_shift() {
         ndassert::check! { @eq (
             lhs in ndassert::range!(i64, 52),
             rhs in 0..96,
         ) [
             ndassert::catch!(Saturating(lhs) << rhs, Saturating(lhs << rhs)),
             ndassert::catch!(Saturating(lhs) >> rhs, Saturating(lhs >> rhs)),
-        ] }
-    }
 
-    #[test]
-    fn saturating_mut() {
-        ndassert::check! { @eq (
-            lhs in ndassert::range!(i64, 56, 0),
-            rhs in ndassert::range!(i64, 56, 1),
-        ) [
-            ({ let mut val = Saturating(lhs); val += Saturating(rhs); val }, Saturating(lhs.saturating_add(rhs))),
-            ({ let mut val = Saturating(lhs); val -= Saturating(rhs); val }, Saturating(lhs.saturating_sub(rhs))),
-            ({ let mut val = Saturating(lhs); val *= Saturating(rhs); val }, Saturating(lhs.saturating_mul(rhs))),
-            ({ let mut val = Saturating(lhs); val /= Saturating(rhs); val }, Saturating(lhs.saturating_div(rhs))),
-            ({ let mut val = Saturating(lhs); val %= Saturating(rhs); val }, Saturating(lhs.wrapping_rem(rhs))),
-            ({ let mut val = Saturating(lhs); val |= Saturating(rhs); val }, Saturating(lhs | rhs)),
-            ({ let mut val = Saturating(lhs); val &= Saturating(rhs); val }, Saturating(lhs & rhs)),
-            ({ let mut val = Saturating(lhs); val ^= Saturating(rhs); val }, Saturating(lhs ^ rhs)),
-        ] }
-
-        ndassert::check! { @eq (
-            lhs in ndassert::range!(i64, 52),
-            rhs in 0..96,
-        ) [
             ndassert::catch!({ let mut val = Saturating(lhs); val <<= rhs; val }, Saturating(lhs << rhs)),
             ndassert::catch!({ let mut val = Saturating(lhs); val >>= rhs; val }, Saturating(lhs >> rhs)),
         ] }
@@ -2169,23 +2143,7 @@ mod tests {
             (Unbounded(lhs) | Unbounded(rhs), Unbounded(lhs | rhs)),
             (Unbounded(lhs) & Unbounded(rhs), Unbounded(lhs & rhs)),
             (Unbounded(lhs) ^ Unbounded(rhs), Unbounded(lhs ^ rhs)),
-        ] }
 
-        ndassert::check! { @eq (
-            lhs in ndassert::range!(i64, 52),
-            rhs in 0..96,
-        ) [
-            (Unbounded(lhs) << rhs, Unbounded(lhs.unbounded_shl(rhs as u32))),
-            (Unbounded(lhs) >> rhs, Unbounded(lhs.unbounded_shr(rhs as u32))),
-        ] }
-    }
-
-    #[test]
-    fn unbounded_mut() {
-        ndassert::check! { @eq (
-            lhs in ndassert::range!(i64, 56, 0),
-            rhs in ndassert::range!(i64, 56, 1),
-        ) [
             ndassert::catch!({ let mut val = Unbounded(lhs); val += Unbounded(rhs); val }, Unbounded(lhs + rhs)),
             ndassert::catch!({ let mut val = Unbounded(lhs); val -= Unbounded(rhs); val }, Unbounded(lhs - rhs)),
             ndassert::catch!({ let mut val = Unbounded(lhs); val *= Unbounded(rhs); val }, Unbounded(lhs * rhs)),
@@ -2196,11 +2154,17 @@ mod tests {
             ({ let mut val = Unbounded(lhs); val &= Unbounded(rhs); val }, Unbounded(lhs & rhs)),
             ({ let mut val = Unbounded(lhs); val ^= Unbounded(rhs); val }, Unbounded(lhs ^ rhs)),
         ] }
+    }
 
+    #[test]
+    fn unbounded_shift() {
         ndassert::check! { @eq (
             lhs in ndassert::range!(i64, 52),
             rhs in 0..96,
         ) [
+            (Unbounded(lhs) << rhs, Unbounded(lhs.unbounded_shl(rhs as u32))),
+            (Unbounded(lhs) >> rhs, Unbounded(lhs.unbounded_shr(rhs as u32))),
+
             ({ let mut val = Unbounded(lhs); val <<= rhs; val }, Unbounded(lhs.unbounded_shl(rhs as u32))),
             ({ let mut val = Unbounded(lhs); val >>= rhs; val }, Unbounded(lhs.unbounded_shr(rhs as u32))),
         ] }
@@ -2230,40 +2194,32 @@ mod tests {
             (Relaxed(lhs) * Relaxed(rhs), Relaxed(lhs.wrapping_mul(rhs))),
             (Relaxed(lhs) / Relaxed(rhs), Relaxed(lhs.wrapping_div(rhs))),
             (Relaxed(lhs) % Relaxed(rhs), Relaxed(lhs.wrapping_rem(rhs))),
+
             (Relaxed(lhs) | Relaxed(rhs), Relaxed(lhs | rhs)),
             (Relaxed(lhs) & Relaxed(rhs), Relaxed(lhs & rhs)),
             (Relaxed(lhs) ^ Relaxed(rhs), Relaxed(lhs ^ rhs)),
-        ] }
 
+            ({ let mut val = Relaxed(lhs); val += Relaxed(rhs); val }, Relaxed(lhs.wrapping_add(rhs))),
+            ({ let mut val = Relaxed(lhs); val -= Relaxed(rhs); val }, Relaxed(lhs.wrapping_sub(rhs))),
+            ({ let mut val = Relaxed(lhs); val *= Relaxed(rhs); val }, Relaxed(lhs.wrapping_mul(rhs))),
+            ({ let mut val = Relaxed(lhs); val /= Relaxed(rhs); val }, Relaxed(lhs.wrapping_div(rhs))),
+            ({ let mut val = Relaxed(lhs); val %= Relaxed(rhs); val }, Relaxed(lhs.wrapping_rem(rhs))),
+
+            ({ let mut val = Relaxed(lhs); val |= Relaxed(rhs); val }, Relaxed(lhs | rhs)),
+            ({ let mut val = Relaxed(lhs); val &= Relaxed(rhs); val }, Relaxed(lhs & rhs)),
+            ({ let mut val = Relaxed(lhs); val ^= Relaxed(rhs); val }, Relaxed(lhs ^ rhs)),
+        ] }
+    }
+
+    #[test]
+    fn relaxed_shift() {
         ndassert::check! { @eq (
             lhs in ndassert::range!(i64, 52),
             rhs in 0..96,
         ) [
             (Relaxed(lhs) << rhs, Relaxed(lhs.unbounded_shl(rhs as u32))),
             (Relaxed(lhs) >> rhs, Relaxed(lhs.unbounded_shr(rhs as u32))),
-        ] }
-    }
 
-    #[test]
-    fn relaxed_mut() {
-        ndassert::check! { @eq (
-            lhs in ndassert::range!(i64, 56, 0),
-            rhs in ndassert::range!(i64, 56, 1),
-        ) [
-            ({ let mut val = Relaxed(lhs); val += Relaxed(rhs); val }, Relaxed(lhs.wrapping_add(rhs))),
-            ({ let mut val = Relaxed(lhs); val -= Relaxed(rhs); val }, Relaxed(lhs.wrapping_sub(rhs))),
-            ({ let mut val = Relaxed(lhs); val *= Relaxed(rhs); val }, Relaxed(lhs.wrapping_mul(rhs))),
-            ({ let mut val = Relaxed(lhs); val /= Relaxed(rhs); val }, Relaxed(lhs.wrapping_div(rhs))),
-            ({ let mut val = Relaxed(lhs); val %= Relaxed(rhs); val }, Relaxed(lhs.wrapping_rem(rhs))),
-            ({ let mut val = Relaxed(lhs); val |= Relaxed(rhs); val }, Relaxed(lhs | rhs)),
-            ({ let mut val = Relaxed(lhs); val &= Relaxed(rhs); val }, Relaxed(lhs & rhs)),
-            ({ let mut val = Relaxed(lhs); val ^= Relaxed(rhs); val }, Relaxed(lhs ^ rhs)),
-        ] }
-
-        ndassert::check! { @eq (
-            lhs in ndassert::range!(i64, 52),
-            rhs in 0..96,
-        ) [
             ({ let mut val = Relaxed(lhs); val <<= rhs; val }, Relaxed(lhs.unbounded_shl(rhs as u32))),
             ({ let mut val = Relaxed(lhs); val >>= rhs; val }, Relaxed(lhs.unbounded_shr(rhs as u32))),
         ] }
