@@ -119,13 +119,13 @@ macro_rules! word_ext {
 }
 
 macro_rules! word_impl {
-    ([$($primitive:ty),+ $(,)?]) => {
-        $(word_impl!($primitive);)+
+    ([$($primitive:ty: ($single:ty, $double:ty)),+ $(,)?]) => {
+        $(word_impl!($primitive: ($single, $double));)+
     };
-    ($primitive:ty $(,)?) => {
+    ($primitive:ty: ($single:ty, $double:ty) $(,)?) => {
         impl Word for $primitive {
-            type Single = Self;
-            type Double = Self;
+            type Single = $single;
+            type Double = $double;
 
             const BITS: usize = Self::BITS as usize;
             const BYTES: usize = Self::BITS as usize / 8;
@@ -281,7 +281,13 @@ pub mod word {
     #[rustfmt::skip]
     #[cfg(all(target_pointer_width = "64", not(feature = "single-byte")))]
     word_def!((u64, u128), {
-        word_impl!([u8, u16, u32, u64, usize]);
+        word_impl!([
+               u8: ( u8,  u16),
+              u16: (u16,  u32),
+              u32: (u32,  u64),
+              u64: (u64, u128),
+            usize: (u64, u128),
+        ]);
 
         word_ext!(     [u8, u16, u32, u64, usize]);
         word_ext!(     [i8, i16, i32, i64, isize]);
@@ -364,7 +370,12 @@ pub mod word {
     #[rustfmt::skip]
     #[cfg(all(target_pointer_width = "32", not(feature = "single-byte")))]
     word_def!((u32, u64), {
-        word_impl!([u8, u16, u32, usize]);
+        word_impl!([
+               u8: ( u8, u16),
+              u16: (u16, u32),
+              u32: (u32, u64),
+            usize: (u32, u64),
+        ]);
 
         word_ext!(     [u8, u16, u32, usize]);
         word_ext!(     [i8, i16, i32, isize]);
@@ -447,7 +458,7 @@ pub mod word {
     #[rustfmt::skip]
     #[cfg(feature = "single-byte")]
     word_def!((u8, u16), {
-        word_impl!([u8]);
+        word_impl!([u8: (u8, u16)]);
 
         word_ext!(     [u8, i8]);
         word_ext!(@ref [u8, i8]);
