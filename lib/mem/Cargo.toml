@@ -13,6 +13,8 @@ description          = "Nd Memory Library"
 [dependencies]
 thiserror = { workspace = true }
 
+ndarch = { workspace = true }
+
 [dev-dependencies]
 
 [lints]

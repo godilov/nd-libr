@@ -150,6 +150,16 @@ macro_rules! word_impl {
             }
 
             #[inline]
+            fn from_single_rel(value: Self::Single) -> Self {
+                value as Self
+            }
+
+            #[inline]
+            fn from_double_rel(value: Self::Double) -> Self {
+                value as Self
+            }
+
+            #[inline]
             fn as_usize(self) -> usize {
                 self as usize
             }
@@ -162,6 +172,16 @@ macro_rules! word_impl {
             #[inline]
             fn as_double(self) -> Double {
                 self as Double
+            }
+
+            #[inline]
+            fn as_single_rel(self) -> Self::Single {
+                self as Self::Single
+            }
+
+            #[inline]
+            fn as_double_rel(self) -> Self::Double {
+                self as Self::Double
             }
 
             #[inline]
@@ -282,11 +302,10 @@ pub mod word {
     #[cfg(all(target_pointer_width = "64", not(feature = "single-byte")))]
     word_def!((u64, u128), {
         word_impl!([
-               u8: ( u8,  u16),
-              u16: (u16,  u32),
-              u32: (u32,  u64),
-              u64: (u64, u128),
-            usize: (u64, u128),
+             u8: ( u8,  u16),
+            u16: (u16,  u32),
+            u32: (u32,  u64),
+            u64: (u64, u128),
         ]);
 
         word_ext!(     [u8, u16, u32, u64, usize]);
@@ -587,7 +606,7 @@ pub mod word {
         /// assert_eq!(std::mem::size_of::<<u8 as Word>::Single>(), 1 * u8::BITS as usize / 8);
         /// assert_eq!(std::mem::size_of::<<u16 as Word>::Single>(), 1 * u16::BITS as usize / 8);
         /// ```
-        type Single: WordCore + From<Self>;
+        type Single: WordCore;
 
         /// Double word.
         ///
@@ -598,7 +617,7 @@ pub mod word {
         /// assert_eq!(std::mem::size_of::<<u8 as Word>::Double>(), 2 * u8::BITS as usize / 8);
         /// assert_eq!(std::mem::size_of::<<u16 as Word>::Double>(), 2 * u16::BITS as usize / 8);
         /// ```
-        type Double: WordCore + From<Self>;
+        type Double: WordCore;
 
         /// Bits per Word-like primitive.
         ///
@@ -681,6 +700,16 @@ pub mod word {
         /// Truncates on overflow.
         fn from_double(value: Double) -> Self;
 
+        /// Word-like primitive from [`Self::Single`].
+        ///
+        /// Truncates on overflow.
+        fn from_single_rel(value: Self::Single) -> Self;
+
+        /// Word-like primitive from [`Self::Double`].
+        ///
+        /// Truncates on overflow.
+        fn from_double_rel(value: Self::Double) -> Self;
+
         /// Word-like primitive to [`usize`].
         fn as_usize(self) -> usize;
 
@@ -689,6 +718,12 @@ pub mod word {
 
         /// Word-like primitive to [`Double`].
         fn as_double(self) -> Double;
+
+        /// Word-like primitive to [`Self::Single`].
+        fn as_single_rel(self) -> Self::Single;
+
+        /// Word-like primitive to [`Self::Double`].
+        fn as_double_rel(self) -> Self::Double;
 
         /// Order of Word-like value.
         ///
