@@ -124,6 +124,9 @@ macro_rules! word_impl {
     };
     ($primitive:ty $(,)?) => {
         impl Word for $primitive {
+            type Single = Self;
+            type Double = Self;
+
             const BITS: usize = Self::BITS as usize;
             const BYTES: usize = Self::BITS as usize / 8;
             const ZERO: Self = 0;
@@ -541,14 +544,10 @@ pub mod word {
     /// For more info, see [module-level](crate::word) and [crate-level](crate) documentation.
     pub const RADIX: Double = Single::MAX as Double + 1;
 
-    /// Word-like primitive.
-    ///
-    /// - On **64-bit** tragets, implemented for: [`usize`], [`u8`], [`u16`], [`u32`], [`u64`].
-    /// - On **32-bit** tragets, implemented for: [`usize`], [`u8`], [`u16`], [`u32`].
-    ///
-    /// For more info, see [module-level](crate::word) and [crate-level](crate) documentation.
+    /// Word-like primitive (core).
     #[rustfmt::skip]
-    pub trait Word: 'static + Sized + Clone + Copy + From<u8>
+    #[ndfwd::decl(any)]
+    pub trait WordCore : 'static + Sized + Clone + Copy
         + PartialEq + Eq
         + PartialOrd + Ord
         + Debug + Display + Binary + Octal + LowerHex + UpperHex
@@ -558,7 +557,38 @@ pub mod word {
         + AsWordsRef + AsWordsMut
         + NdOps<All = Self> + NdOpsAssign
         + NdOpsRelaxed<All = Self> + NdOpsAssignRelaxed
-    {
+    {}
+
+    /// Word-like primitive.
+    ///
+    /// - On **64-bit** tragets, implemented for: [`usize`], [`u8`], [`u16`], [`u32`], [`u64`].
+    /// - On **32-bit** tragets, implemented for: [`usize`], [`u8`], [`u16`], [`u32`].
+    ///
+    /// For more info, see [module-level](crate::word) and [crate-level](crate) documentation.
+    #[rustfmt::skip]
+    pub trait Word: WordCore + From<u8> {
+        /// Single word.
+        ///
+        /// # Examples
+        ///
+        /// ```rust
+        /// # use ndarch::word::*;
+        /// assert_eq!(std::mem::size_of::<<u8 as Word>::Single>(), 1 * u8::BITS as usize / 8);
+        /// assert_eq!(std::mem::size_of::<<u16 as Word>::Single>(), 1 * u16::BITS as usize / 8);
+        /// ```
+        type Single: WordCore + From<Self>;
+
+        /// Double word.
+        ///
+        /// # Examples
+        ///
+        /// ```rust
+        /// # use ndarch::word::*;
+        /// assert_eq!(std::mem::size_of::<<u8 as Word>::Double>(), 2 * u8::BITS as usize / 8);
+        /// assert_eq!(std::mem::size_of::<<u16 as Word>::Double>(), 2 * u16::BITS as usize / 8);
+        /// ```
+        type Double: WordCore + From<Self>;
+
         /// Bits per Word-like primitive.
         ///
         /// # Examples
@@ -886,13 +916,13 @@ pub mod simd {
     use super::*;
 
     /// Add CPU-word unsigned primitive with SIMD capabilities.
-    pub type AddSimdWord = u8;
+    pub type AddSimdWord = u64;
 
     /// Sub CPU-word unsigned primitive with SIMD capabilities.
-    pub type SubSimdWord = u8;
+    pub type SubSimdWord = u64;
 
     /// Mul CPU-word unsigned primitive with SIMD capabilities.
-    pub type MulSimdWord = u8;
+    pub type MulSimdWord = u64;
 
     /// Add SIMD type.
     pub type AddSimd = AlignedSimd<AddSimdWord>;
@@ -1484,7 +1514,7 @@ pub struct Opaque<T>(pub T);
 #[allow(unused)]
 trait NdForward {}
 
-/// Aligned array.
+/// Array init.
 pub trait ArrayInit {
     /// Array type.
     type Array;
