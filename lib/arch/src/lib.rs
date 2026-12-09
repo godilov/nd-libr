@@ -41,7 +41,7 @@ macro_rules! aligned_impl {
 }
 
 macro_rules! word_def {
-    (($single:ty, $double:ty), { $($tokens:tt)* } $(,)?) => {
+    (($single:ty, $double:ty), { $($tokens:tt)* }) => {
         /// Single CPU-word unsigned primitive.
         ///
         /// # Examples
@@ -69,52 +69,6 @@ macro_rules! word_def {
         pub type Double = $double;
 
         $($tokens)*
-    };
-}
-
-macro_rules! word_ext {
-    ([$($primitive:ty),+ $(,)?]) => {
-        $(word_ext!($primitive);)+
-    };
-    (@ref [$($primitive:ty),+ $(,)?]) => {
-        $(word_ext!(@ref $primitive);)+
-    };
-    (@mut [$($primitive:ty),+ $(,)?]) => {
-        $(word_ext!(@mut $primitive);)+
-    };
-    ($primitive:ty $(,)?) => {
-        impl AsWord for $primitive {
-            #[inline]
-            fn as_word(&self) -> Self::Wx {
-                *self as Self::Wx
-            }
-        }
-
-        impl AsWordExt for $primitive {
-            #[inline]
-            fn as_word_ext(&self) -> Self::Wx {
-                match self >= &0 {
-                    false => Self::Wx::MAX,
-                    true => 0,
-                }
-            }
-        }
-    };
-    (@ref $primitive:ty $(,)?) => {
-        impl AsWordRef for $primitive {
-            #[inline]
-            fn as_word_ref(&self) -> &Self::Wx {
-                transmute_ref!(self)
-            }
-        }
-    };
-    (@mut $primitive:ty $(,)?) => {
-        impl AsWordMut for $primitive {
-            #[inline]
-            fn as_word_mut(&mut self) -> &mut Self::Wx {
-                transmute_mut!(self)
-            }
-        }
     };
 }
 
@@ -197,9 +151,61 @@ macro_rules! word_impl {
     };
 }
 
-macro_rules! words_impl {
+macro_rules! as_word_ref_impl {
+    ([$($primitive:ty),+ $(,)?]) => {
+        $(as_word_ref_impl!($primitive);)+
+    };
+    ($primitive:ty $(,)?) => {
+        impl AsWordRef for $primitive {
+            #[inline]
+            fn as_word_ref(&self) -> &Self::Wx {
+                transmute_ref!(self)
+            }
+        }
+    };
+}
+
+macro_rules! as_word_mut_impl {
+    ([$($primitive:ty),+ $(,)?]) => {
+        $(as_word_mut_impl!($primitive);)+
+    };
+    ($primitive:ty $(,)?) => {
+        impl AsWordMut for $primitive {
+            #[inline]
+            fn as_word_mut(&mut self) -> &mut Self::Wx {
+                transmute_mut!(self)
+            }
+        }
+    };
+}
+
+macro_rules! as_word_ext_impl {
+    ([$($primitive:ty),+ $(,)?]) => {
+        $(as_word_ext_impl!($primitive);)+
+    };
+    ($primitive:ty $(,)?) => {
+        impl AsWord for $primitive {
+            #[inline]
+            fn as_word(&self) -> Self::Wx {
+                *self as Self::Wx
+            }
+        }
+
+        impl AsWordExt for $primitive {
+            #[inline]
+            fn as_word_ext(&self) -> Self::Wx {
+                match self >= &0 {
+                    false => Self::Wx::MAX,
+                    true => 0,
+                }
+            }
+        }
+    };
+}
+
+macro_rules! as_words_impl {
     ([$($primitive:ty),+] $(,)?) => {
-        $(words_impl!($primitive);)+
+        $(as_words_impl!($primitive);)+
     };
     ($primitive:ty $(,)?) => {
         impl AsWordsRef for $primitive {
@@ -285,6 +291,44 @@ macro_rules! words_impl {
     };
 }
 
+macro_rules! as_array_ref_impl {
+    ($self:ty: [$ty:ty; $len:expr]) => {
+        impl AsArrayRef<$ty, $len> for $self {
+            #[inline]
+            fn as_array_ref(&self) -> &[$ty; $len] {
+                transmute_ref!(self)
+            }
+        }
+    };
+    ($self:ty: $ty:ty) => {
+        impl<const L: usize> AsArrayRef<$ty, L> for [$self; L] {
+            #[inline]
+            fn as_array_ref(&self) -> &[$ty; L] {
+                transmute_ref!(self)
+            }
+        }
+    };
+}
+
+macro_rules! as_array_mut_impl {
+    ($self:ty: [$ty:ty; $len:expr]) => {
+        impl AsArrayMut<$ty, $len> for $self {
+            #[inline]
+            fn as_array_mut(&mut self) -> &mut [$ty; $len] {
+                transmute_mut!(self)
+            }
+        }
+    };
+    ($self:ty: $ty:ty) => {
+        impl<const L: usize> AsArrayMut<$ty, L> for [$self; L] {
+            #[inline]
+            fn as_array_mut(&mut self) -> &mut [$ty; L] {
+                transmute_mut!(self)
+            }
+        }
+    };
+}
+
 pub mod word {
     //! # Word
     //!
@@ -308,12 +352,12 @@ pub mod word {
             u64: (u64, u128),
         ]);
 
-        word_ext!(     [u8, u16, u32, u64, usize]);
-        word_ext!(     [i8, i16, i32, i64, isize]);
-        word_ext!(@ref [u8, u16, u32, u64, usize]);
-        word_ext!(@ref [i8, i16, i32, i64, isize]);
-        word_ext!(@mut [u8, u16, u32, u64, usize]);
-        word_ext!(@mut [i8, i16, i32, i64, isize]);
+        as_word_ref_impl!([u8, u16, u32, u64, usize]);
+        as_word_ref_impl!([i8, i16, i32, i64, isize]);
+        as_word_mut_impl!([u8, u16, u32, u64, usize]);
+        as_word_mut_impl!([i8, i16, i32, i64, isize]);
+        as_word_ext_impl!([u8, u16, u32, u64, usize]);
+        as_word_ext_impl!([i8, i16, i32, i64, isize]);
 
         impl AsWords for    u8 { type Wx =  u8; }
         impl AsWords for   u16 { type Wx = u16; }
@@ -385,89 +429,109 @@ pub mod word {
         impl<const L: usize> AsWordsLen for [ i128; L] { const LEN: usize = 2 * L; }
         impl<const L: usize> AsWordsLen for [isize; L] { const LEN: usize =     L; }
 
-        impl AsArrayRef< u8,  1> for    u8 {}
-        impl AsArrayMut< u8,  1> for    u8 {}
+        as_array_ref_impl!(   u8: [ u8;  1]);
+        as_array_mut_impl!(   u8: [ u8;  1]);
+        as_array_ref_impl!(  u16: [ u8;  2]);
+        as_array_mut_impl!(  u16: [ u8;  2]);
+        as_array_ref_impl!(  u16: [u16;  1]);
+        as_array_mut_impl!(  u16: [u16;  1]);
 
-        impl AsArrayRef< u8,  2> for   u16 {}
-        impl AsArrayMut< u8,  2> for   u16 {}
-        impl AsArrayRef<u16,  1> for   u16 {}
-        impl AsArrayMut<u16,  1> for   u16 {}
+        as_array_ref_impl!(  u32: [ u8;  4]);
+        as_array_mut_impl!(  u32: [ u8;  4]);
+        as_array_ref_impl!(  u32: [u16;  2]);
+        as_array_mut_impl!(  u32: [u16;  2]);
+        as_array_ref_impl!(  u32: [u32;  1]);
+        as_array_mut_impl!(  u32: [u32;  1]);
 
-        impl AsArrayRef< u8,  4> for   u32 {}
-        impl AsArrayMut< u8,  4> for   u32 {}
-        impl AsArrayRef<u16,  2> for   u32 {}
-        impl AsArrayMut<u16,  2> for   u32 {}
-        impl AsArrayRef<u32,  1> for   u32 {}
-        impl AsArrayMut<u32,  1> for   u32 {}
+        as_array_ref_impl!(  u64: [ u8;  8]);
+        as_array_mut_impl!(  u64: [ u8;  8]);
+        as_array_ref_impl!(  u64: [u16;  4]);
+        as_array_mut_impl!(  u64: [u16;  4]);
+        as_array_ref_impl!(  u64: [u32;  2]);
+        as_array_mut_impl!(  u64: [u32;  2]);
+        as_array_ref_impl!(  u64: [u64;  1]);
+        as_array_mut_impl!(  u64: [u64;  1]);
 
-        impl AsArrayRef< u8,  8> for   u64 {}
-        impl AsArrayMut< u8,  8> for   u64 {}
-        impl AsArrayRef<u16,  4> for   u64 {}
-        impl AsArrayMut<u16,  4> for   u64 {}
-        impl AsArrayRef<u32,  2> for   u64 {}
-        impl AsArrayMut<u32,  2> for   u64 {}
-        impl AsArrayRef<u64,  1> for   u64 {}
-        impl AsArrayMut<u64,  1> for   u64 {}
+        as_array_ref_impl!( u128: [ u8; 16]);
+        as_array_mut_impl!( u128: [ u8; 16]);
+        as_array_ref_impl!( u128: [u16;  8]);
+        as_array_mut_impl!( u128: [u16;  8]);
+        as_array_ref_impl!( u128: [u32;  4]);
+        as_array_mut_impl!( u128: [u32;  4]);
+        as_array_ref_impl!( u128: [u64;  2]);
+        as_array_mut_impl!( u128: [u64;  2]);
 
-        impl AsArrayRef< u8, 16> for  u128 {}
-        impl AsArrayMut< u8, 16> for  u128 {}
-        impl AsArrayRef<u16,  8> for  u128 {}
-        impl AsArrayMut<u16,  8> for  u128 {}
-        impl AsArrayRef<u32,  4> for  u128 {}
-        impl AsArrayMut<u32,  4> for  u128 {}
-        impl AsArrayRef<u64,  2> for  u128 {}
-        impl AsArrayMut<u64,  2> for  u128 {}
+        as_array_ref_impl!(usize: [ u8; 8]);
+        as_array_mut_impl!(usize: [ u8; 8]);
+        as_array_ref_impl!(usize: [u16; 4]);
+        as_array_mut_impl!(usize: [u16; 4]);
+        as_array_ref_impl!(usize: [u32; 2]);
+        as_array_mut_impl!(usize: [u32; 2]);
+        as_array_ref_impl!(usize: [u64; 1]);
+        as_array_mut_impl!(usize: [u64; 1]);
 
-        impl AsArrayRef< u8,  8> for usize {}
-        impl AsArrayMut< u8,  8> for usize {}
-        impl AsArrayRef<u16,  4> for usize {}
-        impl AsArrayMut<u16,  4> for usize {}
-        impl AsArrayRef<u32,  2> for usize {}
-        impl AsArrayMut<u32,  2> for usize {}
-        impl AsArrayRef<u64,  1> for usize {}
-        impl AsArrayMut<u64,  1> for usize {}
+        as_array_ref_impl!(   i8: [ u8;  1]);
+        as_array_mut_impl!(   i8: [ u8;  1]);
+        as_array_ref_impl!(  i16: [ u8;  2]);
+        as_array_mut_impl!(  i16: [ u8;  2]);
+        as_array_ref_impl!(  i16: [u16;  1]);
+        as_array_mut_impl!(  i16: [u16;  1]);
 
-        impl AsArrayRef< u8,  1> for    i8 {}
-        impl AsArrayMut< u8,  1> for    i8 {}
+        as_array_ref_impl!(  i32: [ u8;  4]);
+        as_array_mut_impl!(  i32: [ u8;  4]);
+        as_array_ref_impl!(  i32: [u16;  2]);
+        as_array_mut_impl!(  i32: [u16;  2]);
+        as_array_ref_impl!(  i32: [u32;  1]);
+        as_array_mut_impl!(  i32: [u32;  1]);
 
-        impl AsArrayRef< u8,  2> for   i16 {}
-        impl AsArrayMut< u8,  2> for   i16 {}
-        impl AsArrayRef<u16,  1> for   i16 {}
-        impl AsArrayMut<u16,  1> for   i16 {}
+        as_array_ref_impl!(  i64: [ u8;  8]);
+        as_array_mut_impl!(  i64: [ u8;  8]);
+        as_array_ref_impl!(  i64: [u16;  4]);
+        as_array_mut_impl!(  i64: [u16;  4]);
+        as_array_ref_impl!(  i64: [u32;  2]);
+        as_array_mut_impl!(  i64: [u32;  2]);
+        as_array_ref_impl!(  i64: [u64;  1]);
+        as_array_mut_impl!(  i64: [u64;  1]);
 
-        impl AsArrayRef< u8,  4> for   i32 {}
-        impl AsArrayMut< u8,  4> for   i32 {}
-        impl AsArrayRef<u16,  2> for   i32 {}
-        impl AsArrayMut<u16,  2> for   i32 {}
-        impl AsArrayRef<u32,  1> for   i32 {}
-        impl AsArrayMut<u32,  1> for   i32 {}
+        as_array_ref_impl!( i128: [ u8; 16]);
+        as_array_mut_impl!( i128: [ u8; 16]);
+        as_array_ref_impl!( i128: [u16;  8]);
+        as_array_mut_impl!( i128: [u16;  8]);
+        as_array_ref_impl!( i128: [u32;  4]);
+        as_array_mut_impl!( i128: [u32;  4]);
+        as_array_ref_impl!( i128: [u64;  2]);
+        as_array_mut_impl!( i128: [u64;  2]);
 
-        impl AsArrayRef< u8,  8> for   i64 {}
-        impl AsArrayMut< u8,  8> for   i64 {}
-        impl AsArrayRef<u16,  4> for   i64 {}
-        impl AsArrayMut<u16,  4> for   i64 {}
-        impl AsArrayRef<u32,  2> for   i64 {}
-        impl AsArrayMut<u32,  2> for   i64 {}
-        impl AsArrayRef<u64,  1> for   i64 {}
-        impl AsArrayMut<u64,  1> for   i64 {}
+        as_array_ref_impl!(isize: [ u8; 8]);
+        as_array_mut_impl!(isize: [ u8; 8]);
+        as_array_ref_impl!(isize: [u16; 4]);
+        as_array_mut_impl!(isize: [u16; 4]);
+        as_array_ref_impl!(isize: [u32; 2]);
+        as_array_mut_impl!(isize: [u32; 2]);
+        as_array_ref_impl!(isize: [u64; 1]);
+        as_array_mut_impl!(isize: [u64; 1]);
 
-        impl AsArrayRef< u8, 16> for  i128 {}
-        impl AsArrayMut< u8, 16> for  i128 {}
-        impl AsArrayRef<u16,  8> for  i128 {}
-        impl AsArrayMut<u16,  8> for  i128 {}
-        impl AsArrayRef<u32,  4> for  i128 {}
-        impl AsArrayMut<u32,  4> for  i128 {}
-        impl AsArrayRef<u64,  2> for  i128 {}
-        impl AsArrayMut<u64,  2> for  i128 {}
+        as_array_ref_impl!(   u8:  u8);
+        as_array_mut_impl!(   u8:  u8);
+        as_array_ref_impl!(  u16: u16);
+        as_array_mut_impl!(  u16: u16);
+        as_array_ref_impl!(  u32: u32);
+        as_array_mut_impl!(  u32: u32);
+        as_array_ref_impl!(  u64: u64);
+        as_array_mut_impl!(  u64: u64);
+        as_array_ref_impl!(usize: u64);
+        as_array_mut_impl!(usize: u64);
 
-        impl AsArrayRef< u8,  8> for isize {}
-        impl AsArrayMut< u8,  8> for isize {}
-        impl AsArrayRef<u16,  4> for isize {}
-        impl AsArrayMut<u16,  4> for isize {}
-        impl AsArrayRef<u32,  2> for isize {}
-        impl AsArrayMut<u32,  2> for isize {}
-        impl AsArrayRef<u64,  1> for isize {}
-        impl AsArrayMut<u64,  1> for isize {}
+        as_array_ref_impl!(   i8:  u8);
+        as_array_mut_impl!(   i8:  u8);
+        as_array_ref_impl!(  i16: u16);
+        as_array_mut_impl!(  i16: u16);
+        as_array_ref_impl!(  i32: u32);
+        as_array_mut_impl!(  i32: u32);
+        as_array_ref_impl!(  i64: u64);
+        as_array_mut_impl!(  i64: u64);
+        as_array_ref_impl!(isize: u64);
+        as_array_mut_impl!(isize: u64);
     });
 
     #[rustfmt::skip]
@@ -480,12 +544,12 @@ pub mod word {
             usize: (u32, u64),
         ]);
 
-        word_ext!(     [u8, u16, u32, usize]);
-        word_ext!(     [i8, i16, i32, isize]);
-        word_ext!(@ref [u8, u16, u32, usize]);
-        word_ext!(@ref [i8, i16, i32, isize]);
-        word_ext!(@mut [u8, u16, u32, usize]);
-        word_ext!(@mut [i8, i16, i32, isize]);
+        as_word_ref_impl!([u8, u16, u32, usize]);
+        as_word_ref_impl!([i8, i16, i32, isize]);
+        as_word_mut_impl!([u8, u16, u32, usize]);
+        as_word_mut_impl!([i8, i16, i32, isize]);
+        as_word_ext_impl!([u8, u16, u32, usize]);
+        as_word_ext_impl!([i8, i16, i32, isize]);
 
         impl AsWords for    u8 { type Wx =  u8; }
         impl AsWords for   u16 { type Wx = u16; }
@@ -557,77 +621,93 @@ pub mod word {
         impl<const L: usize> AsWordsLen for [ i128; L] { const LEN: usize = 4 * L; }
         impl<const L: usize> AsWordsLen for [isize; L] { const LEN: usize =     L; }
 
-        impl AsArrayRef< u8,  1> for    u8 {}
-        impl AsArrayMut< u8,  1> for    u8 {}
+        as_array_ref_impl!(   u8: [ u8;  1]);
+        as_array_mut_impl!(   u8: [ u8;  1]);
+        as_array_ref_impl!(  u16: [ u8;  2]);
+        as_array_mut_impl!(  u16: [ u8;  2]);
+        as_array_ref_impl!(  u16: [u16;  1]);
+        as_array_mut_impl!(  u16: [u16;  1]);
 
-        impl AsArrayRef< u8,  2> for   u16 {}
-        impl AsArrayMut< u8,  2> for   u16 {}
-        impl AsArrayRef<u16,  1> for   u16 {}
-        impl AsArrayMut<u16,  1> for   u16 {}
+        as_array_ref_impl!(  u32: [ u8;  4]);
+        as_array_mut_impl!(  u32: [ u8;  4]);
+        as_array_ref_impl!(  u32: [u16;  2]);
+        as_array_mut_impl!(  u32: [u16;  2]);
+        as_array_ref_impl!(  u32: [u32;  1]);
+        as_array_mut_impl!(  u32: [u32;  1]);
 
-        impl AsArrayRef< u8,  4> for   u32 {}
-        impl AsArrayMut< u8,  4> for   u32 {}
-        impl AsArrayRef<u16,  2> for   u32 {}
-        impl AsArrayMut<u16,  2> for   u32 {}
-        impl AsArrayRef<u32,  1> for   u32 {}
-        impl AsArrayMut<u32,  1> for   u32 {}
+        as_array_ref_impl!(  u64: [ u8;  8]);
+        as_array_mut_impl!(  u64: [ u8;  8]);
+        as_array_ref_impl!(  u64: [u16;  4]);
+        as_array_mut_impl!(  u64: [u16;  4]);
+        as_array_ref_impl!(  u64: [u32;  2]);
+        as_array_mut_impl!(  u64: [u32;  2]);
 
-        impl AsArrayRef< u8,  8> for   u64 {}
-        impl AsArrayMut< u8,  8> for   u64 {}
-        impl AsArrayRef<u16,  4> for   u64 {}
-        impl AsArrayMut<u16,  4> for   u64 {}
-        impl AsArrayRef<u32,  2> for   u64 {}
-        impl AsArrayMut<u32,  2> for   u64 {}
+        as_array_ref_impl!( u128: [ u8; 16]);
+        as_array_mut_impl!( u128: [ u8; 16]);
+        as_array_ref_impl!( u128: [u16;  8]);
+        as_array_mut_impl!( u128: [u16;  8]);
+        as_array_ref_impl!( u128: [u32;  4]);
+        as_array_mut_impl!( u128: [u32;  4]);
 
-        impl AsArrayRef< u8, 16> for  u128 {}
-        impl AsArrayMut< u8, 16> for  u128 {}
-        impl AsArrayRef<u16,  8> for  u128 {}
-        impl AsArrayMut<u16,  8> for  u128 {}
-        impl AsArrayRef<u32,  4> for  u128 {}
-        impl AsArrayMut<u32,  4> for  u128 {}
+        as_array_ref_impl!(usize: [ u8; 4]);
+        as_array_mut_impl!(usize: [ u8; 4]);
+        as_array_ref_impl!(usize: [u16; 2]);
+        as_array_mut_impl!(usize: [u16; 2]);
+        as_array_ref_impl!(usize: [u32; 1]);
+        as_array_mut_impl!(usize: [u32; 1]);
 
-        impl AsArrayRef< u8,  8> for usize {}
-        impl AsArrayMut< u8,  8> for usize {}
-        impl AsArrayRef<u16,  4> for usize {}
-        impl AsArrayMut<u16,  4> for usize {}
-        impl AsArrayRef<u32,  2> for usize {}
-        impl AsArrayMut<u32,  2> for usize {}
+        as_array_ref_impl!(   i8: [ u8;  1]);
+        as_array_mut_impl!(   i8: [ u8;  1]);
+        as_array_ref_impl!(  i16: [ u8;  2]);
+        as_array_mut_impl!(  i16: [ u8;  2]);
+        as_array_ref_impl!(  i16: [u16;  1]);
+        as_array_mut_impl!(  i16: [u16;  1]);
 
-        impl AsArrayRef< u8,  1> for    i8 {}
-        impl AsArrayMut< u8,  1> for    i8 {}
+        as_array_ref_impl!(  i32: [ u8;  4]);
+        as_array_mut_impl!(  i32: [ u8;  4]);
+        as_array_ref_impl!(  i32: [u16;  2]);
+        as_array_mut_impl!(  i32: [u16;  2]);
+        as_array_ref_impl!(  i32: [u32;  1]);
+        as_array_mut_impl!(  i32: [u32;  1]);
 
-        impl AsArrayRef< u8,  2> for   i16 {}
-        impl AsArrayMut< u8,  2> for   i16 {}
-        impl AsArrayRef<u16,  1> for   i16 {}
-        impl AsArrayMut<u16,  1> for   i16 {}
+        as_array_ref_impl!(  i64: [ u8;  8]);
+        as_array_mut_impl!(  i64: [ u8;  8]);
+        as_array_ref_impl!(  i64: [u16;  4]);
+        as_array_mut_impl!(  i64: [u16;  4]);
+        as_array_ref_impl!(  i64: [u32;  2]);
+        as_array_mut_impl!(  i64: [u32;  2]);
 
-        impl AsArrayRef< u8,  4> for   i32 {}
-        impl AsArrayMut< u8,  4> for   i32 {}
-        impl AsArrayRef<u16,  2> for   i32 {}
-        impl AsArrayMut<u16,  2> for   i32 {}
-        impl AsArrayRef<u32,  1> for   i32 {}
-        impl AsArrayMut<u32,  1> for   i32 {}
+        as_array_ref_impl!( i128: [ u8; 16]);
+        as_array_mut_impl!( i128: [ u8; 16]);
+        as_array_ref_impl!( i128: [u16;  8]);
+        as_array_mut_impl!( i128: [u16;  8]);
+        as_array_ref_impl!( i128: [u32;  4]);
+        as_array_mut_impl!( i128: [u32;  4]);
 
-        impl AsArrayRef< u8,  8> for   i64 {}
-        impl AsArrayMut< u8,  8> for   i64 {}
-        impl AsArrayRef<u16,  4> for   i64 {}
-        impl AsArrayMut<u16,  4> for   i64 {}
-        impl AsArrayRef<u32,  2> for   i64 {}
-        impl AsArrayMut<u32,  2> for   i64 {}
+        as_array_ref_impl!(isize: [ u8; 4]);
+        as_array_mut_impl!(isize: [ u8; 4]);
+        as_array_ref_impl!(isize: [u16; 2]);
+        as_array_mut_impl!(isize: [u16; 2]);
+        as_array_ref_impl!(isize: [u32; 1]);
+        as_array_mut_impl!(isize: [u32; 1]);
 
-        impl AsArrayRef< u8, 16> for  i128 {}
-        impl AsArrayMut< u8, 16> for  i128 {}
-        impl AsArrayRef<u16,  8> for  i128 {}
-        impl AsArrayMut<u16,  8> for  i128 {}
-        impl AsArrayRef<u32,  4> for  i128 {}
-        impl AsArrayMut<u32,  4> for  i128 {}
+        as_array_ref_impl!(   u8:  u8);
+        as_array_mut_impl!(   u8:  u8);
+        as_array_ref_impl!(  u16: u16);
+        as_array_mut_impl!(  u16: u16);
+        as_array_ref_impl!(  u32: u32);
+        as_array_mut_impl!(  u32: u32);
+        as_array_ref_impl!(usize: u32);
+        as_array_mut_impl!(usize: u32);
 
-        impl AsArrayRef< u8,  8> for isize {}
-        impl AsArrayMut< u8,  8> for isize {}
-        impl AsArrayRef<u16,  4> for isize {}
-        impl AsArrayMut<u16,  4> for isize {}
-        impl AsArrayRef<u32,  2> for isize {}
-        impl AsArrayMut<u32,  2> for isize {}
+        as_array_ref_impl!(   i8:  u8);
+        as_array_mut_impl!(   i8:  u8);
+        as_array_ref_impl!(  i16: u16);
+        as_array_mut_impl!(  i16: u16);
+        as_array_ref_impl!(  i32: u32);
+        as_array_mut_impl!(  i32: u32);
+        as_array_ref_impl!(isize: u32);
+        as_array_mut_impl!(isize: u32);
     });
 
     #[rustfmt::skip]
@@ -635,9 +715,9 @@ pub mod word {
     word_def!((u8, u16), {
         word_impl!([u8: (u8, u16)]);
 
-        word_ext!(     [u8, i8]);
-        word_ext!(@ref [u8, i8]);
-        word_ext!(@mut [u8, i8]);
+        as_word_ref_impl!([u8, i8]);
+        as_word_mut_impl!([u8, i8]);
+        as_word_ext_impl!([u8, i8]);
 
         impl AsWords for    u8 { type Wx = u8; }
         impl AsWords for   u16 { type Wx = u8; }
@@ -709,47 +789,37 @@ pub mod word {
         impl<const L: usize> AsWordsLen for [ i128; L] { const LEN: usize = 16 * L; }
         impl<const L: usize> AsWordsLen for [isize; L] { const LEN: usize =  8 * L; }
 
-        impl AsArrayRef<u8,  1> for    u8 {}
-        impl AsArrayMut<u8,  1> for    u8 {}
+        as_array_ref_impl!(   u8: [u8;  1]);
+        as_array_mut_impl!(   u8: [u8;  1]);
+        as_array_ref_impl!(  u16: [u8;  2]);
+        as_array_mut_impl!(  u16: [u8;  2]);
+        as_array_ref_impl!(  u32: [u8;  4]);
+        as_array_mut_impl!(  u32: [u8;  4]);
+        as_array_ref_impl!(  u64: [u8;  8]);
+        as_array_mut_impl!(  u64: [u8;  8]);
+        as_array_ref_impl!( u128: [u8; 16]);
+        as_array_mut_impl!( u128: [u8; 16]);
+        as_array_ref_impl!(usize: [u8;  8]);
+        as_array_mut_impl!(usize: [u8;  8]);
 
-        impl AsArrayRef<u8,  2> for   u16 {}
-        impl AsArrayMut<u8,  2> for   u16 {}
+        as_array_ref_impl!(   i8: [u8;  1]);
+        as_array_mut_impl!(   i8: [u8;  1]);
+        as_array_ref_impl!(  i16: [u8;  2]);
+        as_array_mut_impl!(  i16: [u8;  2]);
+        as_array_ref_impl!(  i32: [u8;  4]);
+        as_array_mut_impl!(  i32: [u8;  4]);
+        as_array_ref_impl!(  i64: [u8;  8]);
+        as_array_mut_impl!(  i64: [u8;  8]);
+        as_array_ref_impl!( i128: [u8; 16]);
+        as_array_mut_impl!( i128: [u8; 16]);
+        as_array_ref_impl!(isize: [u8;  8]);
+        as_array_mut_impl!(isize: [u8;  8]);
 
-        impl AsArrayRef<u8,  4> for   u32 {}
-        impl AsArrayMut<u8,  4> for   u32 {}
+        as_array_ref_impl!(u8: u8);
+        as_array_mut_impl!(u8: u8);
 
-        impl AsArrayRef<u8,  8> for   u64 {}
-        impl AsArrayMut<u8,  8> for   u64 {}
-
-        impl AsArrayRef<u8, 16> for  u128 {}
-        impl AsArrayMut<u8, 16> for  u128 {}
-
-        impl AsArrayRef<u8,  8> for usize {}
-        impl AsArrayMut<u8,  8> for usize {}
-
-        impl AsArrayRef<u8,  1> for    i8 {}
-        impl AsArrayMut<u8,  1> for    i8 {}
-
-        impl AsArrayRef<u8,  2> for   i16 {}
-        impl AsArrayMut<u8,  2> for   i16 {}
-
-        impl AsArrayRef<u8,  4> for   i32 {}
-        impl AsArrayMut<u8,  4> for   i32 {}
-
-        impl AsArrayRef<u8,  8> for   i64 {}
-        impl AsArrayMut<u8,  8> for   i64 {}
-
-        impl AsArrayRef<u8, 16> for  i128 {}
-        impl AsArrayMut<u8, 16> for  i128 {}
-
-        impl AsArrayRef<u8,  8> for isize {}
-        impl AsArrayMut<u8,  8> for isize {}
-
-        impl<const L: usize> AsArrayRef<u8, L> for [u8; L] {}
-        impl<const L: usize> AsArrayMut<u8, L> for [u8; L] {}
-
-        impl<const L: usize> AsArrayRef<u8, L> for [i8; L] {}
-        impl<const L: usize> AsArrayMut<u8, L> for [i8; L] {}
+        as_array_ref_impl!(i8: u8);
+        as_array_mut_impl!(i8: u8);
     });
 
     /// Words error.
@@ -1086,34 +1156,25 @@ pub mod word {
 
     /// As words array (reference).
     #[ndfwd::decl]
+    #[ndfwd::decl(any ref)]
+    #[ndfwd::decl(any mut)]
     pub trait AsArrayRef<W: Word, const L: usize>: AsWordsLen + AsWordsRef + AsArrayDynRef
     where
         Self::Wx: From<W>,
     {
         /// As words array (reference).
-        #[inline]
-        fn as_array_ref(&self) -> &[W; L]
-        where
-            Self: Sized + FromBytes + IntoBytes + Immutable,
-        {
-            transmute_ref!(self)
-        }
+        fn as_array_ref(&self) -> &[W; L];
     }
 
     /// As words array (mutable).
     #[ndfwd::decl]
+    #[ndfwd::decl(any mut)]
     pub trait AsArrayMut<W: Word, const L: usize>: AsWordsLen + AsWordsMut + AsArrayDynMut + AsArrayRef<W, L>
     where
         Self::Wx: From<W>,
     {
         /// As words array (mutable).
-        #[inline]
-        fn as_array_mut(&mut self) -> &mut [W; L]
-        where
-            Self: Sized + FromBytes + IntoBytes + Immutable,
-        {
-            transmute_mut!(self)
-        }
+        fn as_array_mut(&mut self) -> &mut [W; L];
     }
 
     /// As words array (reference, dyn).
@@ -1599,6 +1660,8 @@ pub mod codec {
 #[ndfwd::def(self.0 with T: AsWordsMut where Self: AsWords<Wx = T::Wx>)]
 #[ndfwd::def(self.0 with T: AsArrayDynRef where Self: AsWords<Wx = T::Wx>)]
 #[ndfwd::def(self.0 with T: AsArrayDynMut where Self: AsWords<Wx = T::Wx>)]
+#[ndfwd::def(self.0 with T: AsArrayRef<W, L> where Self: AsWords<Wx = T::Wx>)]
+#[ndfwd::def(self.0 with T: AsArrayMut<W, L> where Self: AsWords<Wx = T::Wx>)]
 #[ndfwd::def(self.0 with T: Rand)]
 #[ndfwd::def(self.0 with T: codec::Encode where Self: AsWords<Wx = T::Wx>)]
 #[ndfwd::def(self.0 with T: codec::Decode where Self: AsWords<Wx = T::Wx>)]
@@ -1627,6 +1690,8 @@ pub struct Aligned<T>(pub T);
 #[ndfwd::def(self.0 with T: AsWordsMut where Self: AsWords<Wx = T::Wx>)]
 #[ndfwd::def(self.0 with T: AsArrayDynRef where Self: AsWords<Wx = T::Wx>)]
 #[ndfwd::def(self.0 with T: AsArrayDynMut where Self: AsWords<Wx = T::Wx>)]
+#[ndfwd::def(self.0 with T: AsArrayRef<W, L> where Self: AsWords<Wx = T::Wx>)]
+#[ndfwd::def(self.0 with T: AsArrayMut<W, L> where Self: AsWords<Wx = T::Wx>)]
 #[ndfwd::def(self.0 with T: Rand)]
 #[ndfwd::def(self.0 with T: codec::Encode where Self: AsWords<Wx = T::Wx>)]
 #[ndfwd::def(self.0 with T: codec::Decode where Self: AsWords<Wx = T::Wx>)]
@@ -1648,6 +1713,8 @@ pub struct Aligned32<T>(pub T);
 #[ndfwd::def(self.0 with T: AsWordsMut where Self: AsWords<Wx = T::Wx>)]
 #[ndfwd::def(self.0 with T: AsArrayDynRef where Self: AsWords<Wx = T::Wx>)]
 #[ndfwd::def(self.0 with T: AsArrayDynMut where Self: AsWords<Wx = T::Wx>)]
+#[ndfwd::def(self.0 with T: AsArrayRef<W, L> where Self: AsWords<Wx = T::Wx>)]
+#[ndfwd::def(self.0 with T: AsArrayMut<W, L> where Self: AsWords<Wx = T::Wx>)]
 #[ndfwd::def(self.0 with T: Rand)]
 #[ndfwd::def(self.0 with T: codec::Encode where Self: AsWords<Wx = T::Wx>)]
 #[ndfwd::def(self.0 with T: codec::Decode where Self: AsWords<Wx = T::Wx>)]
@@ -1669,6 +1736,8 @@ pub struct Aligned64<T>(pub T);
 #[ndfwd::def(self.0 with T: AsWordsMut where Self: AsWords<Wx = T::Wx>)]
 #[ndfwd::def(self.0 with T: AsArrayDynRef where Self: AsWords<Wx = T::Wx>)]
 #[ndfwd::def(self.0 with T: AsArrayDynMut where Self: AsWords<Wx = T::Wx>)]
+#[ndfwd::def(self.0 with T: AsArrayRef<W, L> where Self: AsWords<Wx = T::Wx>)]
+#[ndfwd::def(self.0 with T: AsArrayMut<W, L> where Self: AsWords<Wx = T::Wx>)]
 #[ndfwd::def(self.0 with T: Rand)]
 #[ndfwd::def(self.0 with T: codec::Encode where Self: AsWords<Wx = T::Wx>)]
 #[ndfwd::def(self.0 with T: codec::Decode where Self: AsWords<Wx = T::Wx>)]
@@ -1704,6 +1773,8 @@ pub struct Aligned128<T>(pub T);
 #[ndfwd::def(self.0 with T: AsWordsMut where Self: AsWords<Wx = T::Wx>)]
 #[ndfwd::def(self.0 with T: AsArrayDynRef where Self: AsWords<Wx = T::Wx>)]
 #[ndfwd::def(self.0 with T: AsArrayDynMut where Self: AsWords<Wx = T::Wx>)]
+#[ndfwd::def(self.0 with T: AsArrayRef<W, L> where Self: AsWords<Wx = T::Wx>)]
+#[ndfwd::def(self.0 with T: AsArrayMut<W, L> where Self: AsWords<Wx = T::Wx>)]
 #[ndfwd::def(self.0 with T: Rand)]
 #[ndfwd::def(self.0 with T: codec::Encode where Self: AsWords<Wx = T::Wx>)]
 #[ndfwd::def(self.0 with T: codec::Decode where Self: AsWords<Wx = T::Wx>)]
@@ -1754,6 +1825,8 @@ pub struct AlignedSimd<T>(pub T);
 #[ndfwd::def(self.0 with T: AsWordsMut where Self: AsWords<Wx = T::Wx>)]
 #[ndfwd::def(self.0 with T: AsArrayDynRef where Self: AsWords<Wx = T::Wx>)]
 #[ndfwd::def(self.0 with T: AsArrayDynMut where Self: AsWords<Wx = T::Wx>)]
+#[ndfwd::def(self.0 with T: AsArrayRef<W, L> where Self: AsWords<Wx = T::Wx>)]
+#[ndfwd::def(self.0 with T: AsArrayMut<W, L> where Self: AsWords<Wx = T::Wx>)]
 #[ndfwd::def(self.0 with T: Rand)]
 #[ndfwd::def(self.0 with T: codec::Encode where Self: AsWords<Wx = T::Wx>)]
 #[ndfwd::def(self.0 with T: codec::Decode where Self: AsWords<Wx = T::Wx>)]
@@ -1985,8 +2058,8 @@ aligned_impl!(AlignedSimd [u8, u16, u32, u64, u128, usize]);
 aligned_impl!(AlignedX    [i8, i16, i32, i64, i128, isize]);
 aligned_impl!(AlignedX    [u8, u16, u32, u64, u128, usize]);
 
-words_impl!([i8, i16, i32, i64, i128, isize]);
-words_impl!([u8, u16, u32, u64, u128, usize]);
+as_words_impl!([i8, i16, i32, i64, i128, isize]);
+as_words_impl!([u8, u16, u32, u64, u128, usize]);
 
 #[ndfwd::def(self.0 with N: word::AsWords)]
 #[ndfwd::def(self.0 with N: word::AsWordsLen)]
