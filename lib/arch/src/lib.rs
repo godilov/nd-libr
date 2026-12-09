@@ -384,6 +384,90 @@ pub mod word {
         impl<const L: usize> AsWordsLen for [  i64; L] { const LEN: usize =     L; }
         impl<const L: usize> AsWordsLen for [ i128; L] { const LEN: usize = 2 * L; }
         impl<const L: usize> AsWordsLen for [isize; L] { const LEN: usize =     L; }
+
+        impl AsArrayRef< u8,  1> for    u8 {}
+        impl AsArrayMut< u8,  1> for    u8 {}
+
+        impl AsArrayRef< u8,  2> for   u16 {}
+        impl AsArrayMut< u8,  2> for   u16 {}
+        impl AsArrayRef<u16,  1> for   u16 {}
+        impl AsArrayMut<u16,  1> for   u16 {}
+
+        impl AsArrayRef< u8,  4> for   u32 {}
+        impl AsArrayMut< u8,  4> for   u32 {}
+        impl AsArrayRef<u16,  2> for   u32 {}
+        impl AsArrayMut<u16,  2> for   u32 {}
+        impl AsArrayRef<u32,  1> for   u32 {}
+        impl AsArrayMut<u32,  1> for   u32 {}
+
+        impl AsArrayRef< u8,  8> for   u64 {}
+        impl AsArrayMut< u8,  8> for   u64 {}
+        impl AsArrayRef<u16,  4> for   u64 {}
+        impl AsArrayMut<u16,  4> for   u64 {}
+        impl AsArrayRef<u32,  2> for   u64 {}
+        impl AsArrayMut<u32,  2> for   u64 {}
+        impl AsArrayRef<u64,  1> for   u64 {}
+        impl AsArrayMut<u64,  1> for   u64 {}
+
+        impl AsArrayRef< u8, 16> for  u128 {}
+        impl AsArrayMut< u8, 16> for  u128 {}
+        impl AsArrayRef<u16,  8> for  u128 {}
+        impl AsArrayMut<u16,  8> for  u128 {}
+        impl AsArrayRef<u32,  4> for  u128 {}
+        impl AsArrayMut<u32,  4> for  u128 {}
+        impl AsArrayRef<u64,  2> for  u128 {}
+        impl AsArrayMut<u64,  2> for  u128 {}
+
+        impl AsArrayRef< u8,  8> for usize {}
+        impl AsArrayMut< u8,  8> for usize {}
+        impl AsArrayRef<u16,  4> for usize {}
+        impl AsArrayMut<u16,  4> for usize {}
+        impl AsArrayRef<u32,  2> for usize {}
+        impl AsArrayMut<u32,  2> for usize {}
+        impl AsArrayRef<u64,  1> for usize {}
+        impl AsArrayMut<u64,  1> for usize {}
+
+        impl AsArrayRef< u8,  1> for    i8 {}
+        impl AsArrayMut< u8,  1> for    i8 {}
+
+        impl AsArrayRef< u8,  2> for   i16 {}
+        impl AsArrayMut< u8,  2> for   i16 {}
+        impl AsArrayRef<u16,  1> for   i16 {}
+        impl AsArrayMut<u16,  1> for   i16 {}
+
+        impl AsArrayRef< u8,  4> for   i32 {}
+        impl AsArrayMut< u8,  4> for   i32 {}
+        impl AsArrayRef<u16,  2> for   i32 {}
+        impl AsArrayMut<u16,  2> for   i32 {}
+        impl AsArrayRef<u32,  1> for   i32 {}
+        impl AsArrayMut<u32,  1> for   i32 {}
+
+        impl AsArrayRef< u8,  8> for   i64 {}
+        impl AsArrayMut< u8,  8> for   i64 {}
+        impl AsArrayRef<u16,  4> for   i64 {}
+        impl AsArrayMut<u16,  4> for   i64 {}
+        impl AsArrayRef<u32,  2> for   i64 {}
+        impl AsArrayMut<u32,  2> for   i64 {}
+        impl AsArrayRef<u64,  1> for   i64 {}
+        impl AsArrayMut<u64,  1> for   i64 {}
+
+        impl AsArrayRef< u8, 16> for  i128 {}
+        impl AsArrayMut< u8, 16> for  i128 {}
+        impl AsArrayRef<u16,  8> for  i128 {}
+        impl AsArrayMut<u16,  8> for  i128 {}
+        impl AsArrayRef<u32,  4> for  i128 {}
+        impl AsArrayMut<u32,  4> for  i128 {}
+        impl AsArrayRef<u64,  2> for  i128 {}
+        impl AsArrayMut<u64,  2> for  i128 {}
+
+        impl AsArrayRef< u8,  8> for isize {}
+        impl AsArrayMut< u8,  8> for isize {}
+        impl AsArrayRef<u16,  4> for isize {}
+        impl AsArrayMut<u16,  4> for isize {}
+        impl AsArrayRef<u32,  2> for isize {}
+        impl AsArrayMut<u32,  2> for isize {}
+        impl AsArrayRef<u64,  1> for isize {}
+        impl AsArrayMut<u64,  1> for isize {}
     });
 
     #[rustfmt::skip]
@@ -472,6 +556,78 @@ pub mod word {
         impl<const L: usize> AsWordsLen for [  i64; L] { const LEN: usize = 2 * L; }
         impl<const L: usize> AsWordsLen for [ i128; L] { const LEN: usize = 4 * L; }
         impl<const L: usize> AsWordsLen for [isize; L] { const LEN: usize =     L; }
+
+        impl AsArrayRef< u8,  1> for    u8 {}
+        impl AsArrayMut< u8,  1> for    u8 {}
+
+        impl AsArrayRef< u8,  2> for   u16 {}
+        impl AsArrayMut< u8,  2> for   u16 {}
+        impl AsArrayRef<u16,  1> for   u16 {}
+        impl AsArrayMut<u16,  1> for   u16 {}
+
+        impl AsArrayRef< u8,  4> for   u32 {}
+        impl AsArrayMut< u8,  4> for   u32 {}
+        impl AsArrayRef<u16,  2> for   u32 {}
+        impl AsArrayMut<u16,  2> for   u32 {}
+        impl AsArrayRef<u32,  1> for   u32 {}
+        impl AsArrayMut<u32,  1> for   u32 {}
+
+        impl AsArrayRef< u8,  8> for   u64 {}
+        impl AsArrayMut< u8,  8> for   u64 {}
+        impl AsArrayRef<u16,  4> for   u64 {}
+        impl AsArrayMut<u16,  4> for   u64 {}
+        impl AsArrayRef<u32,  2> for   u64 {}
+        impl AsArrayMut<u32,  2> for   u64 {}
+
+        impl AsArrayRef< u8, 16> for  u128 {}
+        impl AsArrayMut< u8, 16> for  u128 {}
+        impl AsArrayRef<u16,  8> for  u128 {}
+        impl AsArrayMut<u16,  8> for  u128 {}
+        impl AsArrayRef<u32,  4> for  u128 {}
+        impl AsArrayMut<u32,  4> for  u128 {}
+
+        impl AsArrayRef< u8,  8> for usize {}
+        impl AsArrayMut< u8,  8> for usize {}
+        impl AsArrayRef<u16,  4> for usize {}
+        impl AsArrayMut<u16,  4> for usize {}
+        impl AsArrayRef<u32,  2> for usize {}
+        impl AsArrayMut<u32,  2> for usize {}
+
+        impl AsArrayRef< u8,  1> for    i8 {}
+        impl AsArrayMut< u8,  1> for    i8 {}
+
+        impl AsArrayRef< u8,  2> for   i16 {}
+        impl AsArrayMut< u8,  2> for   i16 {}
+        impl AsArrayRef<u16,  1> for   i16 {}
+        impl AsArrayMut<u16,  1> for   i16 {}
+
+        impl AsArrayRef< u8,  4> for   i32 {}
+        impl AsArrayMut< u8,  4> for   i32 {}
+        impl AsArrayRef<u16,  2> for   i32 {}
+        impl AsArrayMut<u16,  2> for   i32 {}
+        impl AsArrayRef<u32,  1> for   i32 {}
+        impl AsArrayMut<u32,  1> for   i32 {}
+
+        impl AsArrayRef< u8,  8> for   i64 {}
+        impl AsArrayMut< u8,  8> for   i64 {}
+        impl AsArrayRef<u16,  4> for   i64 {}
+        impl AsArrayMut<u16,  4> for   i64 {}
+        impl AsArrayRef<u32,  2> for   i64 {}
+        impl AsArrayMut<u32,  2> for   i64 {}
+
+        impl AsArrayRef< u8, 16> for  i128 {}
+        impl AsArrayMut< u8, 16> for  i128 {}
+        impl AsArrayRef<u16,  8> for  i128 {}
+        impl AsArrayMut<u16,  8> for  i128 {}
+        impl AsArrayRef<u32,  4> for  i128 {}
+        impl AsArrayMut<u32,  4> for  i128 {}
+
+        impl AsArrayRef< u8,  8> for isize {}
+        impl AsArrayMut< u8,  8> for isize {}
+        impl AsArrayRef<u16,  4> for isize {}
+        impl AsArrayMut<u16,  4> for isize {}
+        impl AsArrayRef<u32,  2> for isize {}
+        impl AsArrayMut<u32,  2> for isize {}
     });
 
     #[rustfmt::skip]
@@ -552,6 +708,48 @@ pub mod word {
         impl<const L: usize> AsWordsLen for [  i64; L] { const LEN: usize =  8 * L; }
         impl<const L: usize> AsWordsLen for [ i128; L] { const LEN: usize = 16 * L; }
         impl<const L: usize> AsWordsLen for [isize; L] { const LEN: usize =  8 * L; }
+
+        impl AsArrayRef<u8,  1> for    u8 {}
+        impl AsArrayMut<u8,  1> for    u8 {}
+
+        impl AsArrayRef<u8,  2> for   u16 {}
+        impl AsArrayMut<u8,  2> for   u16 {}
+
+        impl AsArrayRef<u8,  4> for   u32 {}
+        impl AsArrayMut<u8,  4> for   u32 {}
+
+        impl AsArrayRef<u8,  8> for   u64 {}
+        impl AsArrayMut<u8,  8> for   u64 {}
+
+        impl AsArrayRef<u8, 16> for  u128 {}
+        impl AsArrayMut<u8, 16> for  u128 {}
+
+        impl AsArrayRef<u8,  8> for usize {}
+        impl AsArrayMut<u8,  8> for usize {}
+
+        impl AsArrayRef<u8,  1> for    i8 {}
+        impl AsArrayMut<u8,  1> for    i8 {}
+
+        impl AsArrayRef<u8,  2> for   i16 {}
+        impl AsArrayMut<u8,  2> for   i16 {}
+
+        impl AsArrayRef<u8,  4> for   i32 {}
+        impl AsArrayMut<u8,  4> for   i32 {}
+
+        impl AsArrayRef<u8,  8> for   i64 {}
+        impl AsArrayMut<u8,  8> for   i64 {}
+
+        impl AsArrayRef<u8, 16> for  i128 {}
+        impl AsArrayMut<u8, 16> for  i128 {}
+
+        impl AsArrayRef<u8,  8> for isize {}
+        impl AsArrayMut<u8,  8> for isize {}
+
+        impl<const L: usize> AsArrayRef<u8, L> for [u8; L] {}
+        impl<const L: usize> AsArrayMut<u8, L> for [u8; L] {}
+
+        impl<const L: usize> AsArrayRef<u8, L> for [i8; L] {}
+        impl<const L: usize> AsArrayMut<u8, L> for [i8; L] {}
     });
 
     /// Words error.
@@ -595,7 +793,6 @@ pub mod word {
     /// - On **32-bit** tragets, implemented for: [`usize`], [`u8`], [`u16`], [`u32`].
     ///
     /// For more info, see [module-level](crate::word) and [crate-level](crate) documentation.
-    #[rustfmt::skip]
     pub trait Word: WordCore + From<u8> {
         /// Single word.
         ///
@@ -894,7 +1091,13 @@ pub mod word {
         Self::Wx: From<W>,
     {
         /// As words array (reference).
-        fn as_array_ref(&self) -> &[W; L];
+        #[inline]
+        fn as_array_ref(&self) -> &[W; L]
+        where
+            Self: Sized + FromBytes + IntoBytes + Immutable,
+        {
+            transmute_ref!(self)
+        }
     }
 
     /// As words array (mutable).
@@ -904,11 +1107,19 @@ pub mod word {
         Self::Wx: From<W>,
     {
         /// As words array (mutable).
-        fn as_array_mut(&mut self) -> &mut [W; L];
+        #[inline]
+        fn as_array_mut(&mut self) -> &mut [W; L]
+        where
+            Self: Sized + FromBytes + IntoBytes + Immutable,
+        {
+            transmute_mut!(self)
+        }
     }
 
     /// As words array (reference, dyn).
     #[ndfwd::decl]
+    #[ndfwd::decl(any ref)]
+    #[ndfwd::decl(any mut)]
     pub trait AsArrayDynRef: AsWordsLen + AsWordsRef {
         /// As words array (reference, dyn).
         ///
@@ -922,6 +1133,7 @@ pub mod word {
 
     /// As words array (mutable, dyn).
     #[ndfwd::decl]
+    #[ndfwd::decl(any mut)]
     pub trait AsArrayDynMut: AsWordsLen + AsWordsMut + AsArrayDynRef {
         /// As words array (mutable, dyn).
         ///
