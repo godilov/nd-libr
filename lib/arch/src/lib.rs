@@ -1158,7 +1158,7 @@ pub mod word {
     #[ndfwd::decl]
     #[ndfwd::decl(any ref)]
     #[ndfwd::decl(any mut)]
-    pub trait AsArrayRef<W: Word, const L: usize>: AsWordsLen + AsWordsRef + AsArrayDynRef
+    pub trait AsArrayRef<W: Word, const L: usize>: AsWordsRef + AsWordsLen + AsArrayDynRef
     where
         Self::Wx: From<W>,
     {
@@ -1169,7 +1169,7 @@ pub mod word {
     /// As words array (mutable).
     #[ndfwd::decl]
     #[ndfwd::decl(any mut)]
-    pub trait AsArrayMut<W: Word, const L: usize>: AsWordsLen + AsWordsMut + AsArrayDynMut + AsArrayRef<W, L>
+    pub trait AsArrayMut<W: Word, const L: usize>: AsWordsMut + AsWordsLen + AsArrayDynMut + AsArrayRef<W, L>
     where
         Self::Wx: From<W>,
     {
@@ -1181,7 +1181,7 @@ pub mod word {
     #[ndfwd::decl]
     #[ndfwd::decl(any ref)]
     #[ndfwd::decl(any mut)]
-    pub trait AsArrayDynRef: AsWordsLen + AsWordsRef {
+    pub trait AsArrayDynRef: AsWordsRef + AsWordsLen {
         /// As words array (reference, dyn).
         ///
         /// Condition: `Bytes::<W>() * L == Bytes::<Self::Wx>() * Self::LEN`.
@@ -1195,7 +1195,7 @@ pub mod word {
     /// As words array (mutable, dyn).
     #[ndfwd::decl]
     #[ndfwd::decl(any mut)]
-    pub trait AsArrayDynMut: AsWordsLen + AsWordsMut + AsArrayDynRef {
+    pub trait AsArrayDynMut: AsWordsMut + AsWordsLen + AsArrayDynRef {
         /// As words array (mutable, dyn).
         ///
         /// Condition: `Bytes::<W>() * L == Bytes::<Self::Wx>() * Self::LEN`.
