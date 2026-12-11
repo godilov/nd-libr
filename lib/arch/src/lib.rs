@@ -33,7 +33,7 @@ macro_rules! aligned_impl {
 
             /// Aligned array length.
             #[inline]
-            pub fn len(&self) -> usize {
+            pub const fn len(&self) -> usize {
                 self.0.len()
             }
         }
