@@ -461,14 +461,14 @@ pub mod word {
         as_array_ref_impl!( u128: [u64;  2]);
         as_array_mut_impl!( u128: [u64;  2]);
 
-        as_array_ref_impl!(usize: [ u8; 8]);
-        as_array_mut_impl!(usize: [ u8; 8]);
-        as_array_ref_impl!(usize: [u16; 4]);
-        as_array_mut_impl!(usize: [u16; 4]);
-        as_array_ref_impl!(usize: [u32; 2]);
-        as_array_mut_impl!(usize: [u32; 2]);
-        as_array_ref_impl!(usize: [u64; 1]);
-        as_array_mut_impl!(usize: [u64; 1]);
+        as_array_ref_impl!(usize: [ u8;  8]);
+        as_array_mut_impl!(usize: [ u8;  8]);
+        as_array_ref_impl!(usize: [u16;  4]);
+        as_array_mut_impl!(usize: [u16;  4]);
+        as_array_ref_impl!(usize: [u32;  2]);
+        as_array_mut_impl!(usize: [u32;  2]);
+        as_array_ref_impl!(usize: [u64;  1]);
+        as_array_mut_impl!(usize: [u64;  1]);
 
         as_array_ref_impl!(   i8: [ u8;  1]);
         as_array_mut_impl!(   i8: [ u8;  1]);
@@ -502,14 +502,14 @@ pub mod word {
         as_array_ref_impl!( i128: [u64;  2]);
         as_array_mut_impl!( i128: [u64;  2]);
 
-        as_array_ref_impl!(isize: [ u8; 8]);
-        as_array_mut_impl!(isize: [ u8; 8]);
-        as_array_ref_impl!(isize: [u16; 4]);
-        as_array_mut_impl!(isize: [u16; 4]);
-        as_array_ref_impl!(isize: [u32; 2]);
-        as_array_mut_impl!(isize: [u32; 2]);
-        as_array_ref_impl!(isize: [u64; 1]);
-        as_array_mut_impl!(isize: [u64; 1]);
+        as_array_ref_impl!(isize: [ u8;  8]);
+        as_array_mut_impl!(isize: [ u8;  8]);
+        as_array_ref_impl!(isize: [u16;  4]);
+        as_array_mut_impl!(isize: [u16;  4]);
+        as_array_ref_impl!(isize: [u32;  2]);
+        as_array_mut_impl!(isize: [u32;  2]);
+        as_array_ref_impl!(isize: [u64;  1]);
+        as_array_mut_impl!(isize: [u64;  1]);
 
         as_array_ref_impl!(   u8:  u8);
         as_array_mut_impl!(   u8:  u8);
@@ -649,12 +649,12 @@ pub mod word {
         as_array_ref_impl!( u128: [u32;  4]);
         as_array_mut_impl!( u128: [u32;  4]);
 
-        as_array_ref_impl!(usize: [ u8; 4]);
-        as_array_mut_impl!(usize: [ u8; 4]);
-        as_array_ref_impl!(usize: [u16; 2]);
-        as_array_mut_impl!(usize: [u16; 2]);
-        as_array_ref_impl!(usize: [u32; 1]);
-        as_array_mut_impl!(usize: [u32; 1]);
+        as_array_ref_impl!(usize: [ u8;  4]);
+        as_array_mut_impl!(usize: [ u8;  4]);
+        as_array_ref_impl!(usize: [u16;  2]);
+        as_array_mut_impl!(usize: [u16;  2]);
+        as_array_ref_impl!(usize: [u32;  1]);
+        as_array_mut_impl!(usize: [u32;  1]);
 
         as_array_ref_impl!(   i8: [ u8;  1]);
         as_array_mut_impl!(   i8: [ u8;  1]);
@@ -684,12 +684,12 @@ pub mod word {
         as_array_ref_impl!( i128: [u32;  4]);
         as_array_mut_impl!( i128: [u32;  4]);
 
-        as_array_ref_impl!(isize: [ u8; 4]);
-        as_array_mut_impl!(isize: [ u8; 4]);
-        as_array_ref_impl!(isize: [u16; 2]);
-        as_array_mut_impl!(isize: [u16; 2]);
-        as_array_ref_impl!(isize: [u32; 1]);
-        as_array_mut_impl!(isize: [u32; 1]);
+        as_array_ref_impl!(isize: [ u8;  4]);
+        as_array_mut_impl!(isize: [ u8;  4]);
+        as_array_ref_impl!(isize: [u16;  2]);
+        as_array_mut_impl!(isize: [u16;  2]);
+        as_array_ref_impl!(isize: [u32;  1]);
+        as_array_mut_impl!(isize: [u32;  1]);
 
         as_array_ref_impl!(   u8:  u8);
         as_array_mut_impl!(   u8:  u8);
