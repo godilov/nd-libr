@@ -1315,6 +1315,8 @@ pub mod codec {
 
     /// Encode functions.
     #[ndfwd::decl]
+    #[ndfwd::decl(any ref?)]
+    #[ndfwd::decl(any mut?)]
     pub trait Encode: AsWordsRef {
         /// Encodes from self.
         #[inline]
@@ -1325,6 +1327,7 @@ pub mod codec {
 
     /// Decode functions.
     #[ndfwd::decl]
+    #[ndfwd::decl(any mut!?)]
     pub trait Decode: AsWordsMut {
         /// Decodes into self.
         #[inline]
@@ -1563,10 +1566,6 @@ pub mod codec {
             bytes
         }
     }
-
-    impl<Any: ?Sized + Encode> Encode for &Any {}
-    impl<Any: ?Sized + Encode> Encode for &mut Any {}
-    impl<Any: ?Sized + Decode> Decode for &mut Any {}
 
     /// Writes ASCII iterator into Formatter.
     #[inline]
